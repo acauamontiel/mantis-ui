@@ -1,0 +1,42 @@
+{
+	"name": "mantis-ui",
+	"version": "0.0.0",
+	"private": true,
+	"description": "The component library of mantis-js: markup contracts, one stylesheet and custom elements in light DOM.",
+	"license": "MIT",
+	"author": "Acauã Montiel <contato@acauamontiel.com.br>",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/acauamontiel/mantis-ui.git"
+	},
+	"type": "module",
+	"exports": {
+		"./*": "./src/*"
+	},
+	"files": [
+		"src",
+		"!src/**/*.test.js"
+	],
+	"scripts": {
+		"check": "node scripts/check.js",
+		"check:full": "node scripts/check.js --full",
+		"demo": "node scripts/serve.js",
+		"fix": "biome check --write"
+	},
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": ">=22.23.5 <23",
+			"onFail": "error"
+		}
+	},
+	"peerDependencies": {
+		"mantis-js": "github:acauamontiel/mantis-js#45934d43d9ab3b9b746d1ea6cc0489dc95cf9620"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@vitest/browser-playwright": "5.1.2",
+		"playwright": "1.63.0",
+		"vitest": "5.1.2"
+	}
+}
