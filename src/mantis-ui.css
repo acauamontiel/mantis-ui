@@ -10,7 +10,12 @@
 			sans-serif;
 
 		/* Provisional until the visual language is designed: system colours, so the look is the browser's. */
+		--m-surface: Canvas;
+		--m-text: CanvasText;
 		--m-focus: CanvasText;
+
+		background: var(--m-surface);
+		color: var(--m-text);
 	}
 
 	:focus-visible {

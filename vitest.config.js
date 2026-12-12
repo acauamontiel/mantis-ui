@@ -5,12 +5,18 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
 	test: {
 		include: ["src/**/*.test.js"],
+		// One test of examples.test.js makes an element throw on purpose, and Chromium still prints that error.
+		onConsoleLog: (log) => !log.includes("[x-throws]"),
 		browser: {
 			enabled: true,
 			provider: playwright(),
 			headless: true,
 			screenshotFailures: false,
 			instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
+			// What a test cannot do from inside its page runs here, in Node, on the page that holds the test.
+			commands: {
+				emulateMedia: ({ page }, options) => page.emulateMedia(options),
+			},
 		},
 	},
 });
