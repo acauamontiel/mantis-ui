@@ -16,6 +16,9 @@ const BUDGET = {
 	docLineWidth: 120,
 };
 
+/** Files an agent reads on every task, besides one reference page per component. */
+const DOCS = [{ path: "docs/components.md", maxLines: 60 }];
+
 /** What a component module may not do, so that an element starts without making the browser lay the page out. */
 const LAYOUT_READ =
 	/\b(getBoundingClientRect|getClientRects|getComputedStyle|(offset|client|scroll)(Width|Height|Top|Left)|innerText)\b/;
@@ -145,23 +148,26 @@ function size() {
 
 function context() {
 	const problems = [];
+	const details = [];
 	let longest = { lines: 0 };
-	for (const name of COMPONENTS) {
-		const path = `src/${name}/${name}.md`;
-		if (!existsSync(path)) {
-			problems.push(`${path} is missing: every component has a reference page.`);
+	const pages = COMPONENTS.map((name) => ({ path: `src/${name}/${name}.md`, maxLines: BUDGET.pageLines, name }));
+	for (const doc of [...DOCS, ...pages]) {
+		if (!existsSync(doc.path)) {
+			problems.push(`${doc.path} is missing.`);
 			continue;
 		}
-		const lines = readFileSync(path, "utf8").trimEnd().split("\n");
+		const lines = readFileSync(doc.path, "utf8").trimEnd().split("\n");
 		const wide = lines.findIndex((line) => line.length > BUDGET.docLineWidth);
-		if (lines.length > longest.lines) longest = { name, lines: lines.length };
-		if (lines.length > BUDGET.pageLines)
-			problems.push(`${path} has ${lines.length} lines; the budget is ${BUDGET.pageLines}.`);
-		if (wide !== -1) problems.push(`${path}:${wide + 1} is wider than ${BUDGET.docLineWidth} characters.`);
+		if (lines.length > doc.maxLines)
+			problems.push(`${doc.path} has ${lines.length} lines; the budget is ${doc.maxLines}.`);
+		if (wide !== -1) problems.push(`${doc.path}:${wide + 1} is wider than ${BUDGET.docLineWidth} characters.`);
+		if (!doc.name) details.push(`${doc.path} ${lines.length} of ${doc.maxLines} lines`);
+		else if (lines.length > longest.lines) longest = { name: doc.name, lines: lines.length };
 	}
+	details.push(`longest page ${longest.name}.md ${longest.lines} of ${BUDGET.pageLines}`);
 	return {
 		ok: problems.length === 0,
-		detail: `longest page ${longest.name}.md ${longest.lines} of ${BUDGET.pageLines} lines`,
+		detail: details.join(", "),
 		output: problems.join("\n"),
 		hint: "An agent reads these files on every task, so every line costs tokens. Shorten the text. Never raise a budget; report the measured number instead.",
 	};

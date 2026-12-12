@@ -1,5 +1,6 @@
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import { visit } from "./scripts/visit.js";
 
 // Tests run inside real browsers. `npm run check` selects Chromium; `npm run check:full` runs all three engines.
 export default defineConfig({
@@ -16,6 +17,7 @@ export default defineConfig({
 			// What a test cannot do from inside its page runs here, in Node, on the page that holds the test.
 			commands: {
 				emulateMedia: ({ page }, options) => page.emulateMedia(options),
+				visit,
 			},
 		},
 	},

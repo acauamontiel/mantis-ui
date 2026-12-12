@@ -1,0 +1,41 @@
+# Components
+
+`mantis-ui` is the component library of `mantis-js`. A page uses it with no build: it maps the two packages,
+preloads the core, links the stylesheet and imports one module for each component with behaviour that it uses.
+
+```html
+<script type="importmap">
+	{ "imports": { "mantis-js": "/node_modules/mantis-js/src/index.js", "mantis-ui/": "/node_modules/mantis-ui/src/" } }
+</script>
+<link rel="modulepreload" href="/node_modules/mantis-js/src/index.js" />
+<link rel="stylesheet" href="/node_modules/mantis-ui/src/mantis-ui.css" />
+<script type="module">
+	import "mantis-ui/tabs/tabs.js";
+</script>
+```
+
+Put the four in `<head>`, in this order, with the paths where your server exposes the two packages. Firefox ignores
+an import map that comes after a preload. The preload makes the core download together with the modules instead
+of after them, and a module script with no `async` runs when the markup it works on is already parsed.
+
+## Conventions
+
+Every component follows them, so a reference page only says what is its own.
+
+- Write the markup of the reference page and nothing else. The element adds roles, ids, ARIA references and
+  `tabindex` itself.
+- A component with behaviour is a custom element, `<m-tabs>`, and the page imports its module. One without is a
+  class on a native element and needs only the stylesheet.
+- Parts are named with `data-ref`, in the place the reference page shows.
+- Options are attributes with a closed list of values: plain on a custom element, `data-*` on a native one.
+- State lives in ARIA and native attributes, and CSS selects it there: `[aria-selected="true"]`, `[hidden]`.
+- An element that finds its markup or an option wrong throws `[m-tabs] …`: what it found and how to fix it.
+- In: attributes and public methods. Out: read-only signals and bubbling events named `<component>-<event>`.
+- A module exports its element's class, the type that the core's `ref()` takes:
+  `import { MTabs } from "mantis-ui/tabs/tabs.js"`.
+- To restyle, set a token (`--m-*`) on `:root` or on any element, or write CSS outside a layer: it wins over the
+  library's. Light and dark follow `color-scheme`; set it on an element to force one.
+
+## List
+
+- [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.

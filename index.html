@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>mantis-ui gallery</title>
+		<script type="importmap">
+			{ "imports": { "mantis-js": "./node_modules/mantis-js/src/index.js", "mantis-ui/": "./src/" } }
+		</script>
+		<link rel="modulepreload" href="./node_modules/mantis-js/src/index.js" />
+		<link rel="stylesheet" href="./src/mantis-ui.css" />
+		<style>
+			main {
+				max-inline-size: 48rem;
+				margin-inline: auto;
+				padding: 1rem;
+			}
+			section > div {
+				margin-block: 1rem 2rem;
+			}
+		</style>
+		<script type="module">
+			// Renders the examples of every reference page that docs/components.md lists: the markup the tests run on.
+			import { listed, reference } from "mantis-ui/reference.js";
+
+			const text = async (path) => (await fetch(path)).text();
+			const main = document.querySelector("main");
+			const pages = await Promise.all(listed(await text("./docs/components.md")).map(text));
+			for (const { name, examples } of pages.map(reference)) {
+				const section = main.appendChild(document.createElement("section"));
+				section.appendChild(document.createElement("h2")).textContent = name;
+				for (const example of examples) section.appendChild(document.createElement("div")).innerHTML = example;
+			}
+			// The modules come after the markup, as on a real page: the elements are already there when they are defined.
+			await Promise.all(pages.map((page) => reference(page).module).map((module) => module && import(module)));
+		</script>
+	</head>
+	<body>
+		<main>
+			<h1>mantis-ui</h1>
+		</main>
+	</body>
+</html>
