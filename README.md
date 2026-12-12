@@ -4,12 +4,18 @@ The component library of [mantis-js](https://github.com/acauamontiel/mantis-js),
 maintained by AI agents. A component is a markup contract, a block in one stylesheet and, only where the platform
 lacks the behaviour, a custom element in light DOM. No build step: a page loads the files as written.
 
-Status: the foundation is being built on this branch. The original Stylus and Pug framework lives in the history
-of `master`.
+Status: the foundation and the first component, `m-tabs`, are built; the visual language comes next. The original
+Stylus and Pug framework lives in the history of `master`.
+
+## Using it
+
+[docs/components.md](docs/components.md) shows how to set a page up and lists the components. Each one has a
+reference page with the markup to write, such as [src/tabs/tabs.md](src/tabs/tabs.md).
 
 ## Working on it
 
-The recommended setup is Docker. The container has the pinned Node and the three browser engines:
+The recommended setup is Docker. The container has the pinned Node and the three browser engines, and serves the
+gallery at http://localhost:8081/:
 
     docker compose up -d --build
     docker compose exec dev npm ci
@@ -17,4 +23,5 @@ The recommended setup is Docker. The container has the pinned Node and the three
 
 Without Docker, the same `npm` commands run directly on the Node version in `.node-version`.
 
-[docs/spec.md](docs/spec.md) is the design rationale and the plan.
+[AGENTS.md](AGENTS.md) has the commands and the rules. [docs/spec.md](docs/spec.md) is the design rationale and
+the plan.

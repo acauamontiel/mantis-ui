@@ -16,6 +16,7 @@
 	"files": [
 		"src",
 		"!src/**/*.test.js",
+		"!src/reference.js",
 		"docs/components.md"
 	],
 	"scripts": {
