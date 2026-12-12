@@ -6,7 +6,8 @@ does, and this file shrinks to what they cannot say: why, the cost of each alter
 tool enforces.
 
 `mantis-ui` is the component library of `mantis-js`. The core gives signals, a component base class and bindings;
-the library gives components built with them and adds nothing to the core's API. Working names, as in the core.
+the library gives components built with them and adds nothing to the core's API. The core is its only runtime
+dependency. Working names, as in the core.
 
 ## Principles
 
