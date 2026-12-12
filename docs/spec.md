@@ -41,7 +41,7 @@ All proposed. `U` numbers belong to this library, `D` numbers to the core.
 | U12 | Tooling | The core's `check`, hook, container and CI, copied and adapted. | A shared tooling package: one place to fix, and a third repository to version. Here a fix to `check.js` is made twice. |
 | U13 | Tabs | `m-tabs` starts as a copy of the core's `examples/tabs` and grows here. The example stays in the core. | Moving it: one implementation, but the core loses its only integration tests and the example its `AGENTS.md` points at. |
 | U14 | Core changes | The library never patches or wraps the core. A missing capability stops the work and becomes a proposal in the core's spec. The first: ship `docs/api.md` in the core's package, so that agents here read the reference of the pinned version in `node_modules`. | Copying the reference here: two files that drift apart. |
-| U15 | Icons | Not part of the library. A component that needs a glyph takes inline `<svg>` or text from the page's markup. The 944 legacy SVG files go with the legacy. | An icon set: a second product to curate, and bytes that no budget here could hold. |
+| U15 | Icons | Not part of the library. A component that needs a glyph takes inline `<svg>` or text from the page's markup. The 944 legacy SVG files went with the legacy. | An icon set: a second product to curate, and bytes that no budget here could hold. |
 | U16 | Fonts | The system font stack. No font files. | A typeface of its own: the legacy one is 25.7 kB for two weights in WOFF2, eleven times the core. The design phase may reopen this with a number. |
 
 ## Anatomy
@@ -151,10 +151,11 @@ schemes, WCAG 2.2 AA contrast, the system font stack, the budgets.
 
 Each phase ends with a stop, the measured numbers and the open questions.
 
-- Phase 2, foundation. Remove the legacy on this branch; it stays on `master`, and `gh-pages` is not touched. Copy
-  and adapt the core's toolchain, with the demo on port 8081 so that both containers run side by side. Install the
-  core as a peer. Write the shared tests, the gallery, `AGENTS.md` and `docs/components.md`, and prove them with
-  `m-tabs`: the core's example with its 12 keyboard tests, a reference page and structural CSS only.
+- Done on 2026-12-12: the legacy is removed from this branch. It stays on `master`, and `gh-pages` is not touched.
+- Phase 2, foundation. Copy and adapt the core's toolchain, with the demo on port 8081 so that both containers run
+  side by side. Install the core as a peer. Write the shared tests, the gallery, `AGENTS.md` and
+  `docs/components.md`, and prove them with `m-tabs`: the core's example with its 12 keyboard tests, a reference
+  page and structural CSS only.
 - Phase 3, visual language. A design step proposes colour, type, space, shape and motion on the gallery. The result
   is `base.css`, `m-button` and the styled `m-tabs`.
 - Phase 4, the rest of the first wave. `m-dialog` adds to `<dialog>` what it lacks on the Baseline floor: opening
@@ -177,7 +178,7 @@ On 2026-12-12, in scratch projects outside both repositories. Chromium 158, Fire
 | Layer order with the component stylesheet loaded before the base | Holds on the three engines; an unlayered page rule wins. |
 | Scheme, reduced motion and forced colours emulated from a test | Works on the three engines. |
 | axe-core on the tabs example, and on markup with 4 seeded faults | No violation; the 4 faults found: button name, image text, input label, contrast. |
-| Legacy | 1049 files, of which 944 SVG icons; 33 development dependencies; no tests. |
+| Legacy, before its removal | 1049 files, of which 944 SVG icons; 33 development dependencies; no tests. |
 | npm registry | `mantis-ui` is a security holding package. `mantis-js` is the 2015 library at 0.20.1, owned by the maintainer. |
 
 ## Known limits
@@ -190,5 +191,5 @@ On 2026-12-12, in scratch projects outside both repositories. Chromium 158, Fire
   component; what a screen reader announces is not tested.
 - Both packages are `0.0.0` and private, pinned by commit. A release needs a version above the legacy ones
   (`mantis-js` 0.20.1, `mantis-ui` 0.34.3), and the name `mantis-ui` on npm needs npm's support to recover.
-- Neither repository has a `LICENSE` file; the legacy `package.json` here says MIT.
+- Neither repository has a `LICENSE` file; the legacy `package.json` here said MIT.
 - Right to left: logical properties make layout follow the direction; arrow keys do not swap yet.
