@@ -1,0 +1,20 @@
+/* The one stylesheet a page links. Tokens and page defaults in the base layer, then one block per component.
+   Both layers lose to any CSS the page writes outside a layer. */
+@layer mantis.base, mantis.components;
+
+@layer mantis.base {
+	:root {
+		color-scheme: light dark;
+		font:
+			1rem / 1.5 system-ui,
+			sans-serif;
+
+		/* Provisional until the visual language is designed: system colours, so the look is the browser's. */
+		--m-focus: CanvasText;
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--m-focus);
+		outline-offset: 2px;
+	}
+}

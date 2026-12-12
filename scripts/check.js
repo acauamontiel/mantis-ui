@@ -4,9 +4,10 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
+import { gzipSync } from "node:zlib";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
-const BUDGET = { checkMs: 10_000 };
+const BUDGET = { checkMs: 10_000, stylesheetBytes: 14_000, blockLines: 60 };
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
@@ -61,20 +62,44 @@ function test() {
 	};
 }
 
+/** What a page with no build downloads: the file as written, compressed. */
+const written = (path) => gzipSync(readFileSync(path), { level: 9 }).length;
+
+/** The line count of each component's block: a rule one tab deep inside the components layer. */
+function blockLines(css) {
+	const counts = new Map();
+	let inside = false;
+	let name = null;
+	for (const line of css.split("\n")) {
+		if (line.startsWith("@layer mantis.components {")) inside = true;
+		else if (line === "}") inside = false;
+		else if (inside && name === null && /^\t\S.* \{$/.test(line)) name = line.slice(1, -2);
+		if (name !== null) counts.set(name, (counts.get(name) ?? 0) + 1);
+		if (line === "\t}") name = null;
+	}
+	return counts;
+}
+
 function size() {
+	const problems = [];
 	const manifest = JSON.parse(readFileSync("package.json", "utf8"));
 	const peers = Object.entries(manifest.peerDependencies ?? {});
 	const pin = /^github:acauamontiel\/mantis-js#([0-9a-f]{40})$/.exec(peers[0]?.[1])?.[1];
-
-	const problems = [];
 	if (manifest.dependencies !== undefined) problems.push('package.json has a "dependencies" field.');
 	if (peers.length !== 1 || peers[0][0] !== "mantis-js" || !pin)
 		problems.push("peerDependencies must hold only mantis-js, as github:acauamontiel/mantis-js#<full commit id>.");
+
+	const stylesheet = written("src/mantis-ui.css");
+	if (stylesheet > BUDGET.stylesheetBytes)
+		problems.push(`src/mantis-ui.css is ${stylesheet} bytes; the budget is ${BUDGET.stylesheetBytes}.`);
+	for (const [name, lines] of blockLines(readFileSync("src/mantis-ui.css", "utf8")))
+		if (lines > BUDGET.blockLines)
+			problems.push(`The block of ${name} has ${lines} lines; the budget is ${BUDGET.blockLines}.`);
 	return {
 		ok: problems.length === 0,
-		detail: `core pinned at ${pin?.slice(0, 7)}`,
+		detail: `stylesheet ${stylesheet} of ${BUDGET.stylesheetBytes} bytes (as written, gzip -9), core pinned at ${pin?.slice(0, 7)}`,
 		output: problems.join("\n"),
-		hint: "The core is the only runtime dependency: a peer, pinned by full commit id so that npm needs no git.",
+		hint: "Sizes count what a page with no build downloads. Shorten the code. Never raise a budget; report the measured number instead. The core is the only runtime dependency: a peer, pinned by full commit id.",
 	};
 }
 
