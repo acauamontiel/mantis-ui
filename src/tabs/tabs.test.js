@@ -103,6 +103,23 @@ test("clicking a tab selects it and shows its panel", async () => {
 	expect(document.activeElement).toBe(automatic.tabs[1]);
 });
 
+test("a tab never submits the form around it", async () => {
+	const form = document.createElement("form");
+	form.innerHTML = automaticExample;
+	let submitted = 0;
+	form.addEventListener("submit", (event) => {
+		event.preventDefault();
+		submitted++;
+	});
+	document.body.replaceChildren(form);
+	const inForm = parts(form.querySelector("m-tabs"));
+
+	await userEvent.click(inForm.tabs[1]);
+
+	expect(submitted).toBe(0);
+	expect(state(inForm)).toEqual(second);
+});
+
 test("ArrowRight and ArrowLeft move focus and select, wrapping at both ends", async () => {
 	automatic.tabs[0].focus();
 

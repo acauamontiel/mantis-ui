@@ -6,9 +6,9 @@ Tabs that show one panel at a time: the WAI-ARIA Authoring Practices tabs patter
 ```html
 <m-tabs>
 	<div data-ref="list" aria-label="Project">
-		<button data-ref="tab" type="button">Overview</button>
-		<button data-ref="tab" type="button">Activity</button>
-		<button data-ref="tab" type="button">Settings</button>
+		<button data-ref="tab">Overview</button>
+		<button data-ref="tab">Activity</button>
+		<button data-ref="tab">Settings</button>
 	</div>
 	<div data-ref="panel"><p>What the project is about.</p></div>
 	<div data-ref="panel" hidden><p>What happened recently.</p></div>
@@ -16,15 +16,15 @@ Tabs that show one panel at a time: the WAI-ARIA Authoring Practices tabs patter
 </m-tabs>
 ```
 
-Write only this. The element adds the roles, the ids, `aria-controls`, `aria-labelledby`, `aria-selected` and
-`tabindex`, and keeps an `id` that a tab or a panel already has.
+Write only this. The element adds the roles, the ids, `aria-controls`, `aria-labelledby`, `aria-selected`,
+`tabindex` and `type="button"`, and keeps an `id` that a tab or a panel already has.
 
 ## Parts
 
 | `data-ref` | Element | The page writes |
 |---|---|---|
 | `list` | any, child of `m-tabs` | `aria-label` or `aria-labelledby`: what the tabs are about |
-| `tab` | `<button type="button">`, child of `list` | its text; one tab for each panel, in the same order |
+| `tab` | `<button>`, child of `list` | its text; one tab for each panel, in the same order |
 | `panel` | any, child of `m-tabs` | its content, and `hidden` on every panel but the one that starts selected |
 
 ## Options
@@ -36,8 +36,8 @@ Write only this. The element adds the roles, the ids, `aria-controls`, `aria-lab
 ```html
 <m-tabs activation="manual">
 	<div data-ref="list" aria-label="Account">
-		<button data-ref="tab" type="button">Profile</button>
-		<button data-ref="tab" type="button">Billing</button>
+		<button data-ref="tab">Profile</button>
+		<button data-ref="tab">Billing</button>
 	</div>
 	<div data-ref="panel"><p>Name and contact details.</p></div>
 	<div data-ref="panel" hidden><p>Invoices and payment method.</p></div>

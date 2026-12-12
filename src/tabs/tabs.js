@@ -47,6 +47,7 @@ export class MTabs extends Component {
 			tab.id ||= `${this.#id}-tab-${index + 1}`;
 			panel.id ||= `${this.#id}-panel-${index + 1}`;
 			tab.setAttribute("role", "tab");
+			tab.type = "button";
 			tab.setAttribute("aria-controls", panel.id);
 			panel.setAttribute("role", "tabpanel");
 			panel.setAttribute("aria-labelledby", tab.id);
