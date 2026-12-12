@@ -175,6 +175,7 @@ the first round trip. U8 compares a library of 30 components on a page that uses
 | Tokens an agent reads to use tabs | 1171: `docs/components.md` 564 and `tabs.md` 607. |
 | `check`, warm, 42 tests | 2.8 to 2.9 s |
 | `check:full`, warm, 126 tests on three engines | 6.7 to 7.4 s |
+| CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
 | A native `<button>` with the browser's own style | 21 to 23 CSS pixels tall on the three engines, under the 24 that the tests require: a button needs its block. |
