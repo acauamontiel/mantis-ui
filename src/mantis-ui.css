@@ -12,7 +12,11 @@
 		/* Provisional until the visual language is designed: system colours, so the look is the browser's. */
 		--m-surface: Canvas;
 		--m-text: CanvasText;
+		--m-border: color-mix(in srgb, CanvasText 30%, Canvas);
 		--m-focus: CanvasText;
+		--m-space-1: 0.25rem;
+		--m-space-2: 0.5rem;
+		--m-space-3: 1rem;
 
 		background: var(--m-surface);
 		color: var(--m-text);
@@ -21,5 +25,35 @@
 	:focus-visible {
 		outline: 2px solid var(--m-focus);
 		outline-offset: 2px;
+	}
+}
+
+@layer mantis.components {
+	m-tabs {
+		display: block;
+
+		> [data-ref="list"] {
+			display: flex;
+			gap: var(--m-space-1);
+			border-block-end: 1px solid var(--m-border);
+		}
+
+		> [data-ref="list"] > [data-ref="tab"] {
+			padding: var(--m-space-2) var(--m-space-3);
+			border: 0;
+			border-block-end: 2px solid transparent;
+			background: none;
+			color: inherit;
+			font: inherit;
+			cursor: pointer;
+
+			&[aria-selected="true"] {
+				border-block-end-color: currentColor;
+			}
+		}
+
+		> [data-ref="panel"] {
+			padding-block: var(--m-space-3);
+		}
 	}
 }

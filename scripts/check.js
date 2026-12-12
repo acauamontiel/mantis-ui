@@ -1,13 +1,25 @@
 // The single verification command: runs every step in order and stops at the first failure.
 // Usage: node scripts/check.js [--full]
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import { gzipSync } from "node:zlib";
 
 /** Limits enforced by this script. They change only with the maintainer's approval. */
-const BUDGET = { checkMs: 10_000, stylesheetBytes: 14_000, blockLines: 60 };
+const BUDGET = {
+	checkMs: 10_000,
+	moduleBytes: 1500,
+	stylesheetBytes: 14_000,
+	blockLines: 60,
+	pageLines: 60,
+	docLineWidth: 120,
+};
+
+/** What a component module may not do, so that an element starts without making the browser lay the page out. */
+const LAYOUT_READ =
+	/\b(getBoundingClientRect|getClientRects|getComputedStyle|(offset|client|scroll)(Width|Height|Top|Left)|innerText)\b/;
+const IMPORT = /\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 
 /** Failure output is cut here so one broken step cannot flood the reader's context. */
 const MAX_FAILURE_LINES = 60;
@@ -18,6 +30,11 @@ const BROWSERS = full ? ["chromium", "firefox", "webkit"] : ["chromium"];
 /** A tool that runs longer than this is killed: code under test that loops forever must not hang the check. */
 const STEP_TIMEOUT_MS = full ? 120_000 : 30_000;
 process.chdir(fileURLToPath(new URL("..", import.meta.url)));
+
+/** A component is a folder in src/: its reference page and, when it has behaviour, its module. */
+const COMPONENTS = readdirSync("src", { withFileTypes: true })
+	.filter((entry) => entry.isDirectory())
+	.map((entry) => entry.name);
 
 // Every step returns { ok, detail, output, hint }: `detail` is printed when it passes, `output` and `hint` when it fails.
 
@@ -89,17 +106,64 @@ function size() {
 	if (peers.length !== 1 || peers[0][0] !== "mantis-js" || !pin)
 		problems.push("peerDependencies must hold only mantis-js, as github:acauamontiel/mantis-js#<full commit id>.");
 
+	let largest = { bytes: 0 };
+	for (const name of COMPONENTS) {
+		const path = `src/${name}/${name}.js`;
+		if (!existsSync(path)) continue;
+		const source = readFileSync(path, "utf8");
+		const bytes = written(path);
+		if (bytes > largest.bytes) largest = { name, bytes };
+		if (bytes > BUDGET.moduleBytes) problems.push(`${path} is ${bytes} bytes; the budget is ${BUDGET.moduleBytes}.`);
+		const read = LAYOUT_READ.exec(source)?.[0];
+		if (read) problems.push(`${path} uses ${read}. A component module reads no layout: stop and ask.`);
+		for (const [, specifier] of source.matchAll(IMPORT))
+			if (specifier !== "mantis-js")
+				problems.push(
+					`${path} imports ${specifier}. A component module imports only mantis-js, which the page preloads.`,
+				);
+	}
+
 	const stylesheet = written("src/mantis-ui.css");
 	if (stylesheet > BUDGET.stylesheetBytes)
 		problems.push(`src/mantis-ui.css is ${stylesheet} bytes; the budget is ${BUDGET.stylesheetBytes}.`);
-	for (const [name, lines] of blockLines(readFileSync("src/mantis-ui.css", "utf8")))
+	let longest = { lines: 0 };
+	for (const [name, lines] of blockLines(readFileSync("src/mantis-ui.css", "utf8"))) {
+		if (lines > longest.lines) longest = { name, lines };
 		if (lines > BUDGET.blockLines)
 			problems.push(`The block of ${name} has ${lines} lines; the budget is ${BUDGET.blockLines}.`);
+	}
 	return {
 		ok: problems.length === 0,
-		detail: `stylesheet ${stylesheet} of ${BUDGET.stylesheetBytes} bytes (as written, gzip -9), core pinned at ${pin?.slice(0, 7)}`,
+		detail:
+			`largest module ${largest.name}.js ${largest.bytes} of ${BUDGET.moduleBytes} bytes, ` +
+			`stylesheet ${stylesheet} of ${BUDGET.stylesheetBytes}, ` +
+			`longest block ${longest.name} ${longest.lines} of ${BUDGET.blockLines} lines`,
 		output: problems.join("\n"),
-		hint: "Sizes count what a page with no build downloads. Shorten the code. Never raise a budget; report the measured number instead. The core is the only runtime dependency: a peer, pinned by full commit id.",
+		hint: "Sizes count the file as written, gzip -9: what a page with no build downloads. Shorten the code. Never raise a budget; report the measured number instead.",
+	};
+}
+
+function context() {
+	const problems = [];
+	let longest = { lines: 0 };
+	for (const name of COMPONENTS) {
+		const path = `src/${name}/${name}.md`;
+		if (!existsSync(path)) {
+			problems.push(`${path} is missing: every component has a reference page.`);
+			continue;
+		}
+		const lines = readFileSync(path, "utf8").trimEnd().split("\n");
+		const wide = lines.findIndex((line) => line.length > BUDGET.docLineWidth);
+		if (lines.length > longest.lines) longest = { name, lines: lines.length };
+		if (lines.length > BUDGET.pageLines)
+			problems.push(`${path} has ${lines.length} lines; the budget is ${BUDGET.pageLines}.`);
+		if (wide !== -1) problems.push(`${path}:${wide + 1} is wider than ${BUDGET.docLineWidth} characters.`);
+	}
+	return {
+		ok: problems.length === 0,
+		detail: `longest page ${longest.name}.md ${longest.lines} of ${BUDGET.pageLines} lines`,
+		output: problems.join("\n"),
+		hint: "An agent reads these files on every task, so every line costs tokens. Shorten the text. Never raise a budget; report the measured number instead.",
 	};
 }
 
@@ -107,6 +171,7 @@ const steps = [
 	{ name: "lint", run: lint },
 	{ name: "test", run: test },
 	{ name: "size", run: size },
+	{ name: "context", run: context },
 ];
 
 function report(name, status, ms, detail) {

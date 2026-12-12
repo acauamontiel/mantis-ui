@@ -5,8 +5,8 @@ import stylesheet from "./mantis-ui.css?raw";
 import { reference } from "./reference.js";
 
 // What holds for every example of every reference page, so that no component has to test it again:
-// its elements start with no error and move nothing, it passes axe-core in both schemes, and every Tab stop
-// shows the focus ring and is large enough. The last three tests seed each fault and expect its line.
+// its elements start with no error and move nothing, it passes axe-core in both schemes, every Tab stop shows
+// the focus ring and every target is large enough. The last three tests seed each fault and expect its line.
 
 const pages = import.meta.glob("./*/*.md", { query: "?raw", import: "default", eager: true });
 const modules = import.meta.glob(["./*/*.js", "!./*/*.test.js"]);
@@ -77,23 +77,29 @@ async function violations(markup) {
 	return found.map(({ id, help, nodes }) => `${id}: ${help}. ${nodes.map((node) => node.html).join(" ")}`);
 }
 
-// Walks the Tab sequence of an example from a button before it to a button after it.
-async function tabStops(markup) {
+const TARGET = "button, a[href], input, select, textarea, summary, [tabindex]";
+
+// What is hard to reach in an example: a Tab stop that shows no focus ring, walking from a button before the
+// example to a button after it, and anything a pointer aims at that is smaller than 24 by 24 px.
+async function hardToReach(markup) {
 	const edge = '<button type="button">edge</button>';
 	const container = mount(`${edge}<div>${markup}</div>${edge}`);
+	const [first, example, last] = container.children;
 	const found = [];
-	container.firstElementChild.focus();
+	first.focus();
 	for (let guard = 0; guard < 50; guard++) {
 		await userEvent.tab();
 		const stop = document.activeElement;
-		if (stop === container.lastElementChild || !container.contains(stop)) break;
+		if (stop === last || !container.contains(stop)) break;
 		const { outlineStyle, outlineWidth } = getComputedStyle(stop);
-		const { width, height } = stop.getBoundingClientRect();
 		if (outlineStyle === "none" || Number.parseFloat(outlineWidth) < 2)
 			found.push(`${tag(stop)} shows no focus ring. Keep the outline that the base layer gives :focus-visible.`);
-		if (width < 24 || height < 24)
+	}
+	for (const target of example.querySelectorAll(TARGET)) {
+		const { width, height } = target.getBoundingClientRect();
+		if ((width || height) && (width < 24 || height < 24))
 			found.push(
-				`${tag(stop)} measures ${Math.round(width)} by ${Math.round(height)} px. A target is at least 24 by 24: add padding or a minimum size.`,
+				`${tag(target)} measures ${Math.round(width)} by ${Math.round(height)} px. A target is at least 24 by 24: add padding or a minimum size.`,
 			);
 	}
 	return found;
@@ -119,9 +125,9 @@ for (const [path, page] of Object.entries(pages)) {
 		await commands.emulateMedia({ colorScheme: null });
 	});
 
-	test(`${name}: every Tab stop of its examples shows the focus ring and is large enough`, async () => {
+	test(`${name}: every Tab stop of its examples shows the focus ring, and every target is large enough`, async () => {
 		await load();
-		for (const example of examples) expect(await tabStops(example)).toEqual([]);
+		for (const example of examples) expect(await hardToReach(example)).toEqual([]);
 	});
 }
 
@@ -172,18 +178,19 @@ test("an accessibility violation is reported, in the scheme where it happens", a
 	await commands.emulateMedia({ colorScheme: null });
 });
 
-test("a Tab stop with no focus ring or smaller than 24 by 24 px is reported", async () => {
+test("a Tab stop with no focus ring and a target smaller than 24 by 24 px are reported", async () => {
 	const fine = "min-block-size: 24px";
 	const small = "padding: 0; border: 0; inline-size: 10px; block-size: 12px";
 
 	expect(
-		await tabStops(
+		await hardToReach(
 			`<button type="button" style="${fine}">Fine</button>
 			<button type="button" style="${fine}; outline: none">No ring</button>
-			<button type="button" style="${small}"></button>`,
+			<button type="button" tabindex="-1" style="${small}"></button>
+			<button type="button" style="${small}" hidden></button>`,
 		),
 	).toEqual([
 		`<button type="button" style="${fine}; outline: none"> shows no focus ring. Keep the outline that the base layer gives :focus-visible.`,
-		`<button type="button" style="${small}"> measures 10 by 12 px. A target is at least 24 by 24: add padding or a minimum size.`,
+		`<button type="button" tabindex="-1" style="${small}"> measures 10 by 12 px. A target is at least 24 by 24: add padding or a minimum size.`,
 	]);
 });
