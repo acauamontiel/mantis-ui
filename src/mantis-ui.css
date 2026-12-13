@@ -87,29 +87,61 @@
 
 	m-tabs {
 		display: block;
-
 		> [data-ref="list"] {
 			display: flex;
-			gap: var(--m-space-1);
-			border-block-end: 1px solid;
+			overflow-x: auto;
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in oklab, currentColor 45%, transparent) transparent;
+			&::after {
+				flex: 1;
+				border-block-end: 1px solid;
+				content: "";
+			}
 		}
-
+		/* Ring and lines stay inside the tab: the list cuts what is drawn outside it, and no tab changes size. */
 		> [data-ref="list"] > [data-ref="tab"] {
-			padding: var(--m-space-2) var(--m-space-4);
+			flex: none;
+			position: relative;
+			min-block-size: 2.5rem;
+			padding: 0 calc(var(--m-space-4) + 1px);
 			border: 0;
-			border-block-end: 2px solid transparent;
+			border-start-start-radius: min(var(--m-tabs-radius, var(--m-radius)), 0.75rem);
+			border-start-end-radius: min(var(--m-tabs-radius, var(--m-radius)), 0.75rem);
+			outline-offset: -6px;
 			background: none;
 			color: inherit;
 			font: inherit;
+			font-weight: 500;
 			cursor: pointer;
-
-			&[aria-selected="true"] {
-				border-block-end-color: currentColor;
+			&::after {
+				position: absolute;
+				inset: 0;
+				border-block-end: 1px solid;
+				content: "";
+			}
+			&[aria-selected="true"]::after {
+				border: 1px solid;
+				border-block-end: 0;
+				border-radius: inherit;
+				box-shadow: inset 0 var(--m-space-1) var(--m-tabs-accent, var(--m-accent));
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-tabs-motion, var(--m-motion));
+				&:is(:hover, :active, [aria-selected="true"]) {
+					transition-duration: 0s;
+				}
+			}
+			&:not([aria-selected="true"]):hover {
+				background: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:not([aria-selected="true"]):active {
+				background: color-mix(in oklab, currentColor 20%, transparent);
 			}
 		}
-
 		> [data-ref="panel"] {
-			padding-block: var(--m-space-4);
+			margin-block-start: var(--m-space-2);
+			padding-block: var(--m-space-2) var(--m-space-4);
 		}
 	}
 }

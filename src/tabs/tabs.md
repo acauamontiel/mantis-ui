@@ -50,6 +50,7 @@ Write only this. The element adds the roles, the ids, `aria-controls`, `aria-lab
 - `selected` is a read-only signal with the position of the selected tab: `tabs.selected.get()`.
 - `tabs-change` is dispatched when the selection changes. It bubbles, and `event.detail.index` is the new position.
 - State to style: `[aria-selected="true"]` on the selected tab, `[hidden]` on the other panels.
+- Tokens: `--m-tabs-accent`, `--m-tabs-motion`, `--m-tabs-radius` (up to `0.75rem`). Tabs that do not fit scroll.
 
 ## Keys
 

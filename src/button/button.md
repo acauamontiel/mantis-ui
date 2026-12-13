@@ -23,5 +23,5 @@ on the button that submits. `disabled` is the native attribute.
 ## API
 
 - State to style: `:hover`, `:active`, `:focus-visible` and `:disabled`, which also turns the frame into dashes.
-- Tokens of its own: `--m-button-radius`, `--m-button-accent`, `--m-button-on-accent`, `--m-button-motion` and
-  `--m-button-text`, the frame of the primary. Each falls back to the token without `button` in its name.
+- Tokens: `--m-button-radius`, `--m-button-accent`, `--m-button-on-accent`, `--m-button-motion` and
+  `--m-button-text`, the frame of the primary.
