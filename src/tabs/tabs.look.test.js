@@ -76,13 +76,24 @@ test("the corners of the tabs follow --m-radius and --m-tabs-radius, and stop at
 	expect(getComputedStyle(mount("--m-radius: 8px").tabs[0]).borderEndStartRadius).toBe("0px");
 });
 
-test("the selected tab carries a strip in the accent, or in --m-tabs-accent, under its top line", () => {
-	const strip = (style) => getComputedStyle(mount(style).tabs[0], "::after").boxShadow;
+test("the selected tab carries a strip in the accent, which keeps to the straight part of its flap", () => {
+	const flap = (style) => getComputedStyle(mount(style).tabs[0], "::after");
 	const { tabs } = mount();
 
-	expect(strip("--m-accent: rgb(1, 1, 1)")).toMatch(/^rgb\(1, 1, 1\) 0px 4px 0px 0px inset$/);
-	expect(strip("--m-accent: rgb(1, 1, 1); --m-tabs-accent: rgb(2, 2, 2)")).toContain("rgb(2, 2, 2)");
-	expect(getComputedStyle(tabs[1], "::after").boxShadow).toBe("none");
+	expect(flap("--m-accent: rgb(1, 1, 1)").backgroundImage).toContain("rgb(1, 1, 1)");
+	expect(flap("--m-accent: rgb(1, 1, 1); --m-tabs-accent: rgb(2, 2, 2)").backgroundImage).toContain("rgb(2, 2, 2)");
+	expect(flap("").backgroundClip).toBe("content-box");
+	expect(flap("").paddingInlineStart).toBe("0px");
+	expect(flap("--m-radius: 8px").paddingInlineStart).toBe("8px");
+	expect(flap("--m-radius: 999px").paddingInlineEnd).toBe("12px");
+	expect(getComputedStyle(tabs[1], "::after").backgroundImage).toBe("none");
+});
+
+test("a radius with no unit leaves the corners square and the strip in place", () => {
+	const flap = getComputedStyle(mount("--m-accent: rgb(1, 1, 1); --m-radius: 0").tabs[0], "::after");
+
+	expect(flap.backgroundImage).toContain("rgb(1, 1, 1)");
+	expect(flap.paddingInlineStart).toBe("0px");
 });
 
 test("tabs that do not fit stay on one row that scrolls, and the page does not", async () => {
