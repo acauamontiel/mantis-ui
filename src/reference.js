@@ -27,6 +27,8 @@ export function reference(page) {
 		examples: [...page.matchAll(/```html\n([\s\S]*?)```/g)].map((match) => match[1]),
 		// The names a page gives with data-ref.
 		parts: rows(page, "Parts").map(([part]) => quoted(part)[0]),
+		// The tokens of its own that the page names, such as --m-tabs-radius: the roles its block reads.
+		tokens: [...new Set([...page.matchAll(new RegExp(`\`(--${name}-[\\w-]+)\``, "g"))].map((match) => match[1]))],
 		// Each option attribute with its closed list of values: { activation: ["manual"] }.
 		options: Object.fromEntries(
 			rows(page, "Options").map(([attribute, values]) => [quoted(attribute)[0], quoted(values)]),

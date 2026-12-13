@@ -15,6 +15,10 @@ const SIDE = /(^|-)(left|right|top|bottom)(-|$)/;
 const CHEAP =
 	/^(none|opacity|transform|translate|scale|rotate|filter|backdrop-filter|box-shadow|visibility|display|overlay|background|[a-z-]*color)$/;
 
+// The scale is read as it is. A role is read through the component's own name: var(--m-tabs-radius, var(--m-radius)).
+const SCALE = /^--m-space-\d+$/;
+const SCOPED = /var\(\s*(--m-[\w-]+)\s*,\s*var\(\s*(--m-[\w-]+)\s*\)\s*\)/g;
+
 // A rule by its selector or its at-rule prelude: what comes before its braces.
 const label = (rule) => rule.cssText.split("{")[0].trim();
 
@@ -47,12 +51,22 @@ function* mediaQueries(rule) {
 
 function blockProblems(block, tokens) {
 	const root = block.selectorText;
+	const own = `--${root.replace(/^\./, "")}-`;
 	const found = [];
 	const local = [...declarations(block)].map(({ name }) => name).filter((name) => name.startsWith("--"));
 	for (const { name, value, media } of declarations(block)) {
-		for (const [, token] of value.matchAll(/var\(\s*(--[\w-]+)/g))
-			if (!tokens.has(token) && !local.includes(token))
-				found.push(`${root}: var(${token}) is not declared in the base layer or in the block.`);
+		const direct = value.replace(SCOPED, (read, scoped, role) =>
+			scoped === own + role.slice(4) && tokens.has(role) && !SCALE.test(role) ? "" : read,
+		);
+		for (const [, token] of direct.matchAll(/var\(\s*(--[\w-]+)/g)) {
+			if (local.includes(token) || (SCALE.test(token) && tokens.has(token))) continue;
+			found.push(
+				tokens.has(token)
+					? `${root}: var(${token}) is read directly. Write var(${own}${token.slice(4)}, var(${token})): ` +
+							"a page can then set it for this component alone."
+					: `${root}: var(${token}) is not declared in the base layer or in the block.`,
+			);
+		}
 		if (name.startsWith("--") && !name.startsWith("--m-"))
 			found.push(`${root}: ${name} is not a token name. Custom properties start with --m-.`);
 		if (value.includes("!important"))
@@ -122,7 +136,7 @@ test("the stylesheet keeps the rules of the spec", () => {
 test("every broken rule is reported with its fix", () => {
 	const faulty = `
 		@layer mantis.base {
-			:root { --m-space-1: 0.25rem; --gap: 1rem; color: black !important; }
+			:root { --m-space-1: 0.25rem; --m-accent: red; --gap: 1rem; color: black !important; }
 		}
 		@layer mantis.components {
 			m-known {
@@ -130,6 +144,9 @@ test("every broken rule is reported with its fix", () => {
 				--size: 1rem;
 				margin-left: var(--m-space-9);
 				padding: var(--m-space-1) var(--m-known-size);
+				outline-color: var(--m-known-accent, var(--m-accent));
+				border-color: var(--m-accent);
+				background: var(--m-other-accent, var(--m-accent));
 				color: red !important;
 				text-align: left;
 				transition: opacity 1s;
@@ -153,6 +170,8 @@ test("every broken rule is reported with its fix", () => {
 			"m-known is outside the layers. Move it into @layer mantis.components.",
 			"m-known: --size is not a token name. Custom properties start with --m-.",
 			"m-known: var(--m-space-9) is not declared in the base layer or in the block.",
+			"m-known: var(--m-other-accent) is not declared in the base layer or in the block.",
+			"m-known: var(--m-accent) is read directly. Write var(--m-known-accent, var(--m-accent)): a page can then set it for this component alone.",
 			"m-known: margin-left is a physical direction. Use the logical property, such as margin-inline-start.",
 			"m-known: !important on color. Inside a layer it would beat the page's own CSS.",
 			"m-known: text-align: left is a physical direction. Use start or end.",

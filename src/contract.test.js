@@ -17,14 +17,27 @@ function* selectors(rule) {
 	for (const inner of rule.cssRules ?? []) yield* selectors(inner);
 }
 
-// Every attribute selector in the block of a component, as { name, value }.
-function selected(css, root) {
+// The block of a component in the stylesheet, or undefined.
+function blockOf(css, root) {
 	const sheet = new CSSStyleSheet();
 	sheet.replaceSync(css);
 	const layer = [...sheet.cssRules].find((rule) => rule.name === "mantis.components");
-	const block = [...(layer?.cssRules ?? [])].find((rule) => rule.selectorText === root);
-	return [...(block ? selectors(block) : [])].flatMap((selector) =>
+	return [...(layer?.cssRules ?? [])].find((rule) => rule.selectorText === root);
+}
+
+// Every attribute selector in a block, as { name, value }.
+const selected = (block) =>
+	[...(block ? selectors(block) : [])].flatMap((selector) =>
 		[...selector.matchAll(/\[([\w-]+)(?:[~|^$*]?="?([^"\]]*)"?)?\]/g)].map(([, name, value]) => ({ name, value })),
+	);
+
+// The tokens of its own that a block reads, such as --m-tabs-radius, without the properties it declares itself.
+function scoped(block, name) {
+	const text = block?.cssText ?? "";
+	const names = (pattern) => [...text.matchAll(pattern)].map((match) => match[1]);
+	const declared = names(new RegExp(`(--${name}-[\\w-]+)\\s*:`, "g"));
+	return [...new Set(names(new RegExp(`var\\(\\s*(--${name}-[\\w-]+)`, "g")))].filter(
+		(token) => !declared.includes(token),
 	);
 }
 
@@ -47,7 +60,7 @@ function startWith(example, name, attribute, value) {
 // What a component breaks of its own contract, one line each. `directory` is its folder in src/, `hasModule`
 // whether src/<directory>/<directory>.js exists, `css` the stylesheet.
 function broken(directory, page, hasModule, css) {
-	const { name, module, root, examples, parts, options } = reference(page);
+	const { name, module, root, examples, parts, options, tokens } = reference(page);
 	const found = [];
 	const say = (text) => found.push(`${name}: ${text}`);
 	const file = `mantis-ui/${directory}/${directory}.js`;
@@ -59,7 +72,8 @@ function broken(directory, page, hasModule, css) {
 	const markup = document.createElement("template");
 	markup.innerHTML = examples.join("");
 	const used = [...markup.content.querySelectorAll("[data-ref]")].map((element) => element.dataset.ref);
-	const styled = selected(css, root);
+	const block = blockOf(css, root);
+	const styled = selected(block);
 	for (const part of new Set(used))
 		if (!parts.includes(part)) say(`data-ref="${part}" is in an example but not in the Parts table.`);
 	for (const part of parts)
@@ -112,6 +126,12 @@ function broken(directory, page, hasModule, css) {
 			} else if (module ? !GLOBAL.test(attribute) : attribute.startsWith("data-") && attribute !== "data-ref")
 				say(`an example sets ${attribute}, which the Options table does not list.`);
 		}
+
+	const read = scoped(block, name);
+	for (const token of read)
+		if (!tokens.includes(token)) say(`the stylesheet reads ${token}, which the page does not name.`);
+	for (const token of tokens)
+		if (!read.includes(token)) say(`the page names ${token}, but the stylesheet does not read it.`);
 	return found;
 }
 
@@ -175,6 +195,8 @@ test("an element that disagrees with its page about parts or options is reported
 			'\t<i data-ref="extra"></i>',
 			"</m-flawed>",
 		),
+		"Tokens of its own: `--m-flawed-accent`, `--m-flawed-glow`.",
+		"",
 		"## Parts",
 		"",
 		"| `data-ref` | Element |",
@@ -199,6 +221,10 @@ test("an element that disagrees with its page about parts or options is reported
 			&[size="huge"] { color: red; }
 			&[data-density="compact"] { color: red; }
 			&[aria-busy="true"] { color: red; }
+			--m-flawed-size: 1rem;
+			padding: var(--m-flawed-size);
+			color: var(--m-flawed-accent, var(--m-accent));
+			border-radius: var(--m-flawed-radius, var(--m-radius));
 		}
 	}`;
 
@@ -214,6 +240,8 @@ test("an element that disagrees with its page about parts or options is reported
 		`m-flawed: mode="${INVALID}" throws "bad mode". The message must start with [m-flawed] mode="…" and name every valid value.`,
 		'm-flawed: ghost="on" is in the Options table, but nothing reads it: the element does not observe ghost and the stylesheet does not select it.',
 		"m-flawed: an example sets colour, which the Options table does not list.",
+		"m-flawed: the stylesheet reads --m-flawed-radius, which the page does not name.",
+		"m-flawed: the page names --m-flawed-glow, but the stylesheet does not read it.",
 	]);
 });
 

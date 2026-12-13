@@ -29,6 +29,7 @@ const page = [
 	"## API",
 	"",
 	"- `toggle()` opens or closes it.",
+	"- Tokens of its own: `--m-sample-accent`, `--m-sample-radius`. They fall back to `--m-accent` and `--m-radius`.",
 	"",
 	"```html",
 	'<m-sample size="small"></m-sample>',
@@ -53,6 +54,7 @@ test("a component that names no module is a class on a native element", () => {
 		root: ".m-badge",
 		examples: ['<span class="m-badge">New</span>\n'],
 		parts: [],
+		tokens: [],
 		options: {},
 	});
 });
@@ -69,6 +71,10 @@ test("the Parts and Options tables are read by their first columns", () => {
 
 	expect(parts).toEqual(["trigger", "body"]);
 	expect(options).toEqual({ size: ["small", "large"], open: [] });
+});
+
+test("the tokens of its own are the ones the page names with the component in them", () => {
+	expect(reference(page).tokens).toEqual(["--m-sample-accent", "--m-sample-radius"]);
 });
 
 test("the index lists reference pages as paths from the repository root", () => {
