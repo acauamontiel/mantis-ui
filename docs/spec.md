@@ -92,7 +92,7 @@ stops catching its fault fails the check.
 | The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 1447: the base layer and two blocks |
 | A component's block in the stylesheet | 60 lines | `m-tabs`: 60, written with no blank line (72 with one between rules); `.m-button`: 50 |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md`, `AGENTS.md` | 60 lines each, 120 columns | 58 and 59 |
+| `docs/components.md`, `AGENTS.md` | 60 lines each, 120 columns | 58 and 60 |
 | The whole `check` | 10 seconds | 3.1 to 3.4 s |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
@@ -144,7 +144,8 @@ The visual language is U21, approved by the maintainer on 2026-12-13: taste is n
 hold only what must survive any theme. The legacy look (flat palette, Marvel) is not carried over. What no tool
 enforces:
 
-- Ink before colour. Lines, frames and the focus ring take `--m-text`; the accent marks one thing per view.
+- Ink before colour. Lines, frames and the focus ring take `--m-text`; the accent marks only the primary action
+  and the selected item.
 - A state is never told by colour alone: the selected tab has its flap, a disabled button its dashed frame.
 - A border exists only where a line is drawn, because forced colours paint a transparent one. A mark that must
   survive forced colours is a border, an outline or text, not a background or a shadow.
@@ -207,6 +208,8 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   square corners, which is what it asked for.
 - Nobody has looked at the result in Safari on a Mac, in a high-contrast theme on Windows, or at the scrollbar of
   a tab list: the tests run WebKit and emulate forced colours, and a headless browser hides scrollbars.
+- `DESIGN.md` and `.impeccable/design.json` repeat values and rules of the stylesheet, and no test compares them:
+  after a token or a block changes, write them again from the stylesheet.
 - Light DOM has no style boundary: a component's selectors reach a component nested inside it. Selectors use
   child combinators to stay narrow (U20). `@scope` closes this and is not Widely available before 2028-09.
 - A styled native element has no script, so nothing checks a page's markup against its contract before Phase 5.
