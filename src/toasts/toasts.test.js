@@ -36,15 +36,19 @@ function detached(markup) {
 	return host;
 }
 
+// The pointer stays where a test leaves it, for the next test and the next file: over the list it would keep the
+// toasts, and over the corner where examples render it would hover them. The middle of the start edge is neither.
+const park = () => userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
+
 beforeEach(async () => {
 	vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 	mount();
-	// The pointer stays where the test before left it, which may be where the list shows.
-	await userEvent.hover(before);
+	await park();
 });
 
 afterEach(async () => {
 	document.body.innerHTML = "";
+	await park();
 	document.documentElement.removeAttribute("dir");
 	vi.useRealTimers();
 	await commands.emulateMedia({ colorScheme: null });
@@ -88,7 +92,7 @@ test("a toast leaves 6 seconds after it came", () => {
 	expect(texts()).toEqual([]);
 });
 
-test("no toast leaves while the focus or the pointer is on the list: each waits 6 seconds more", async () => {
+test("no toast leaves while the focus is on the list: each waits 6 seconds more", () => {
 	list.add("One");
 	close(shown()[0]).focus();
 	vi.advanceTimersByTime(STAY);
@@ -96,17 +100,25 @@ test("no toast leaves while the focus or the pointer is on the list: each waits 
 	expect(texts()).toEqual(["One"]);
 
 	before.focus();
-	await userEvent.hover(shown()[0]);
-	vi.advanceTimersByTime(STAY);
-
-	expect(texts()).toEqual(["One"]);
-
-	await userEvent.hover(before);
 	vi.advanceTimersByTime(STAY - 1);
 
 	expect(texts()).toEqual(["One"]);
 
 	vi.advanceTimersByTime(1);
+
+	expect(texts()).toEqual([]);
+});
+
+// The runner moves a faked clock while it waits for the pointer, so this test counts whole periods only.
+test("no toast leaves while the pointer is on the list", async () => {
+	list.add("One");
+	await userEvent.hover(shown()[0]);
+	vi.advanceTimersByTime(STAY);
+
+	expect(texts()).toEqual(["One"]);
+
+	await park();
+	vi.advanceTimersByTime(STAY);
 
 	expect(texts()).toEqual([]);
 });
