@@ -29,7 +29,7 @@ rule that can be checked by a machine is: tests in real browsers, budgets, and e
   and the library imposes no personality (confirmed 2026-12-12).
 - `docs/spec.md` holds the technical constraints the look works inside: semantic tokens only, light and dark from
   `color-scheme`, the system font stack, no icon set, logical properties, the size budgets.
-- Components so far: `m-tabs`. Planned: `m-button`, `m-dialog`, `m-toasts`, then forms, navigation and content.
+- Components so far: `m-button`, `m-tabs`. Planned: `m-dialog`, `m-toasts`, then forms, navigation and content.
 
 ## Brand Commitments
 

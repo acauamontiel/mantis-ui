@@ -48,7 +48,7 @@ Every component follows them, so a reference page only says what is its own.
 | `--m-motion` | `200ms` | the time a state takes to settle |
 | `--m-space-1`, `--m-space-2`, `--m-space-3`, `--m-space-4`, `--m-space-5` | 0.25, 0.5, 0.75, 1, 1.5rem | spacing |
 
-A region that sets `--m-surface` or `--m-text` paints itself with them: `background` and `color`.
+On a region that sets `--m-surface` or `--m-text`, also write `background: var(--m-surface); color: var(--m-text)`.
 A component reads a role through its own name first: `--m-tabs-radius` rounds the tabs alone. Its reference page
 names the ones it reads. Spaces are a scale and have no such name.
 

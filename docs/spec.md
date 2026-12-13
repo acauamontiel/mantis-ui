@@ -2,7 +2,7 @@
 
 The code, its tests and the reference pages say what the library does. This file keeps what they cannot say: why
 it is this way, what each alternative would have cost, the policies that no tool enforces, and the plan for what
-is not built yet. The foundation and `m-tabs` are built (Phase 2); Phases 3 to 5 are proposed.
+is not built yet. The foundation, the look, `m-button` and `m-tabs` are built (Phases 2 and 3); 4 and 5 are proposed.
 
 `mantis-ui` is the component library of `mantis-js`. The core gives signals, a component base class and bindings;
 the library gives components built with them and adds nothing to the core's API. The core is its only runtime
@@ -32,8 +32,9 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 
 ## Decisions
 
-U1 to U18 were approved by the maintainer on 2026-12-12, and U9 was revised with them on 2026-12-13. U19 and U20
-were made while building the foundation and wait for review. `U` numbers belong to this library, `D` numbers to the core.
+U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. U19
+and U20 were made while building the foundation and wait for review. `U` numbers belong to this library, `D` numbers
+to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -57,12 +58,15 @@ were made while building the foundation and wait for review. `U` numbers belong 
 | U18 | Fonts | The system font stack. No font files. | A typeface of its own: the legacy one is 25.7 kB for two weights in WOFF2, almost six times the core as a page downloads it. The design phase may reopen this with a number. |
 | U19 | Imports of a component module | Only `mantis-js`; `check` rejects any other. The page preloads the core, so no module makes the browser wait for a file the document did not name. | A helper module shared by components: less repeated code, for a request that starts only when the module that imports it has arrived, which is one round trip more or one more preload line for every page to remember. |
 | U20 | Where parts sit | Where the reference page shows them, as direct children: the list and the panels of `m-tabs`, the tabs of the list. The stylesheet selects them with child combinators, and the element throws on a wrapper in between. | Parts at any depth: a page may wrap them freely, and a component's selectors then reach the parts of a component nested inside it, or every part needs a class of its own. |
+| U21 | The look | One sheet: every control is drawn in the page's ink on the page's own surface, with 1px lines and square corners, and one accent is spent on the primary action and the selected item. A button is a frame; a tab is a flap of the sheet, open to its panel. `DESIGN.md` records it. | Four other directions were drawn on the same two components and reviewed with the maintainer: a wall with labels (bars under plain text: the safe alternative), acetate over board (the most characteristic, with a leaf at 1.18:1 against its ground), a signal colour that fills the selected tab (the heaviest base to theme), and the category's standard of chips on a grey track. |
+| U22 | Radius of a tab | A tab takes `--m-radius` up to 0.75rem, also when `--m-tabs-radius` asks for more. The strip in the accent keeps to the straight part of the flap's top edge, so no radius bends it. | No limit: a theme with pill buttons turns a tab into an arch with no straight edge. A limit on the global token only: an explicit pill radius still breaks the shape. |
+| U23 | Tabs that do not fit | One row that scrolls, with the platform's thin scrollbar in the colour of the text. The element takes the list out of the Tab sequence, where Firefox would put a box that scrolls. | A hidden scrollbar: cleaner, and the only sign of more tabs is a label cut at the edge. Wrapping: every tab visible, but a flap cannot join its panel from a second row. |
 
 ## Kinds of component
 
 | Kind | Root | Ships | First wave |
 |---|---|---|---|
-| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button |
+| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button (built) |
 | Behaviour over markup | A custom element around the markup: `<m-tabs>` | A block and a module | tabs (built), dialog |
 | Rendered from data | A custom element that clones a `<template>` from the page with `bindList` | A block and a module | toasts |
 
@@ -84,12 +88,12 @@ stops catching its fault fails the check.
 
 | Budget, enforced by `check` | Limit | Measured |
 |---|---|---|
-| Component module as written, gzip -9 | 1500 bytes each | `tabs.js`: 1441 |
-| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 624: the base layer and one block |
-| A component's block in the stylesheet | 60 lines | `m-tabs`: 27 |
-| Reference page | 60 lines each | `tabs.md`: 58 |
-| `docs/components.md`, `AGENTS.md` | 60 lines each, 120 columns | 41 and 59 |
-| The whole `check` | 10 seconds | 2.8 to 2.9 s |
+| Component module as written, gzip -9 | 1500 bytes each | `tabs.js`: 1480 |
+| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 1447: the base layer and two blocks |
+| A component's block in the stylesheet | 60 lines | `m-tabs`: 60, written with no blank line (72 with one between rules); `.m-button`: 50 |
+| Reference page | 60 lines each | `tabs.md`: 59 |
+| `docs/components.md`, `AGENTS.md` | 60 lines each, 120 columns | 58 and 59 |
+| The whole `check` | 10 seconds | 3.1 to 3.4 s |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.
@@ -122,6 +126,7 @@ gets a row below. No test can take the other path, so the row is the review.
 | Popover | Newly; widely in 2027-07 | Not used. Menus, tooltips and other overlays wait for it. |
 | Invoker commands (`commandfor`) | Newly; widely in 2028-06 | Not used: a dialog is opened by its element's script. |
 | `@scope` | Newly; widely in 2028-09 | Not used. See Known limits. |
+| `scrollbar-width`, `scrollbar-color` | Newly; widely from 2027-06 at the earliest | The thin bar of a tab list that scrolls, as enhancement only: without them the bar is the browser's own. |
 | Anchor positioning, `closedby`, `interpolate-size`, customizable `<select>`, `accent-color`, CSS module scripts | Limited | Not used. |
 
 ### Development dependencies
@@ -135,9 +140,16 @@ and Playwright. Not esbuild: sizes here count the file as written, so nothing ne
 
 ### Look
 
-The visual language is designed in Phase 3 and approved by the maintainer: taste is not machine-verifiable. The
-legacy look (flat palette, Marvel) is not carried over. The design works inside this spec: tokens only, both
-schemes, WCAG 2.2 AA contrast, the system font stack, the budgets.
+The visual language is U21, approved by the maintainer on 2026-12-13: taste is not machine-verifiable, so tests
+hold only what must survive any theme. The legacy look (flat palette, Marvel) is not carried over. What no tool
+enforces:
+
+- Ink before colour. Lines, frames and the focus ring take `--m-text`; the accent marks one thing per view.
+- A state is never told by colour alone: the selected tab has its flap, a disabled button its dashed frame.
+- A border exists only where a line is drawn, because forced colours paint a transparent one. A mark that must
+  survive forced colours is a border, an outline or text, not a background or a shadow.
+- A state arrives at once and leaves in the time of `--m-motion`.
+- What sits in a box that scrolls draws its focus ring inside itself.
 
 ## Plan
 
@@ -146,8 +158,8 @@ Each phase ends with a stop, the measured numbers and the open questions.
 - Done on 2026-12-12: the legacy is removed from this branch (it stays on `master`, and `gh-pages` is not
   touched), and Phase 2, the foundation: the toolchain, the core as a peer, the shared tests, the gallery,
   `AGENTS.md`, `docs/components.md` and `m-tabs` with the markup of U4 and a structural block.
-- Phase 3, visual language. A design step proposes colour, type, space, shape and motion on the gallery. The result
-  is the stylesheet's base layer, `m-button` and the styled `m-tabs`.
+- Done on 2026-12-13: Phase 3, the visual language. Five directions were drawn on the two components and reviewed;
+  the one chosen (U21) became the tokens of the base layer, `m-button` and the styled `m-tabs`.
 - Phase 4, the rest of the first wave. `m-dialog` adds to `<dialog>` what it lacks on the Baseline floor: opening
   from a trigger, light dismiss, page scroll lock and an enter and exit transition. `m-toasts` is the first
   component rendered from data: its data cannot exist as server HTML, its shape is the component's own, and it
@@ -161,20 +173,21 @@ Each phase ends with a stop, the measured numbers and the open questions.
 
 ## Measurements
 
-On 2026-12-12. Chromium 158, Firefox 155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint
-times of U8 were measured in scratch projects, in Chromium, with every request delayed 100 ms; the page itself is
-the first round trip. U8 compares a library of 30 components on a page that uses 5.
+On 2026-12-12, and on 2026-12-13 where a row gives two numbers (before and after Phase 3). Chromium 158, Firefox
+155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch
+projects, in Chromium, with every request delayed 100 ms; the page itself is the first round trip. U8 compares a
+library of 30 components on a page that uses 5.
 
 | What | Result |
 |---|---|
-| A page with no build that uses tabs downloads, besides itself | 6426 bytes in 3 requests, gzip -9: the core 4361, `tabs.js` 1441, the stylesheet 624. All three are requested before any of them is answered. |
-| `tabs.js`, 1441 bytes | About 200 are comments and 250 the text of its five errors. |
+| A page with no build that uses tabs downloads, besides itself | 6426 bytes in 3 requests, gzip -9: the core 4361, `tabs.js` 1441, the stylesheet 624. After Phase 3, 7288: `tabs.js` 1480 and the stylesheet 1447. All three are requested before any of them is answered. |
+| `tabs.js`, 1441 bytes before Phase 3 | About 200 are comments and 250 the text of its five errors. |
 | Round trips until a component works | 2 with the core preloaded, about 220 ms. 3 without the preload, about 325 ms. |
 | The import map after the preload instead of before it | Works in Chromium and WebKit. Firefox ignores the import map, and no module loads. The page setup test fails on it. |
 | Tokens an agent writes | Three tabs: 118, against 268 with every attribute. The page setup, once per page: 103. Stylesheet links for four components: 93 one by one, 19 for one stylesheet. |
-| Tokens an agent reads to use tabs | 1171: `docs/components.md` 564 and `tabs.md` 607. |
-| `check`, warm, 42 tests | 2.8 to 2.9 s |
-| `check:full`, warm, 126 tests on three engines | 6.7 to 7.4 s |
+| Tokens an agent reads to use tabs, before the Tokens table | 1171: `docs/components.md` 564 and `tabs.md` 607. |
+| `check`, warm, 42 tests, then 63 | 2.8 to 2.9 s, then 3.1 to 3.4 s |
+| `check:full`, warm, 126 tests on three engines, then 189 | 6.7 to 7.4 s, then 9.0 s |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
@@ -186,8 +199,14 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
 
 - A page that forgets to import a module gets an element that does nothing, with no error. The page check of
   Phase 5 reports it; until then nothing does.
-- Until its module runs, `m-tabs` shows only what `hidden` says: the right panel, and no mark on the selected tab.
-  The mark is a colour, so nothing moves when it appears.
+- Until its module runs, `m-tabs` shows only what `hidden` says: the right panel, and the rail under every tab.
+  The flap of the selected tab is drawn on a box of its own, so nothing moves when it appears.
+- In forced colours the strip of the selected tab and every hover tint are gone; the flap's lines and the dashed
+  frame of a disabled button remain. On a touch screen a hover tint stays until the next tap.
+- A radius written without a unit, `--m-radius: 0`, is invalid inside the `min()` that limits the tabs: they get
+  square corners, which is what it asked for.
+- Nobody has looked at the result in Safari on a Mac, in a high-contrast theme on Windows, or at the scrollbar of
+  a tab list: the tests run WebKit and emulate forced colours, and a headless browser hides scrollbars.
 - Light DOM has no style boundary: a component's selectors reach a component nested inside it. Selectors use
   child combinators to stay narrow (U20). `@scope` closes this and is not Widely available before 2028-09.
 - A styled native element has no script, so nothing checks a page's markup against its contract before Phase 5.
