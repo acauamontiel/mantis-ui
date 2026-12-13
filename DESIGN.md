@@ -57,9 +57,10 @@ components:
 
 # Design System: mantis-ui
 
-The frontmatter mirrors the base layer of `src/mantis-ui.css`. No test compares them: where they differ, the
-stylesheet is right. The decisions and their rejected alternatives are in `docs/spec.md` (U9, U21, U22, U23,
-Policies > Look); the token table is in `docs/components.md`. This file adds only how the tokens are applied.
+The frontmatter mirrors the base layer of `src/mantis-ui.css`. A test holds its token values to it
+(`src/tokens.test.js`); where anything else differs, the stylesheet is right. The decisions and their rejected
+alternatives are in `docs/spec.md` (U9, U21, U22, U23, Policies > Look); the token table is in `docs/components.md`.
+This file adds only how the tokens are applied.
 
 ## Overview
 

@@ -208,8 +208,12 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   square corners, which is what it asked for.
 - Nobody has looked at the result in Safari on a Mac, in a high-contrast theme on Windows, or at the scrollbar of
   a tab list: the tests run WebKit and emulate forced colours, and a headless browser hides scrollbars.
-- `DESIGN.md` and `.impeccable/design.json` repeat values and rules of the stylesheet, and no test compares them:
-  after a token or a block changes, write them again from the stylesheet.
+- `DESIGN.md` and `.impeccable/design.json` repeat the stylesheet. A test holds their token values to the base
+  layer; nobody compares their prose or the sidecar's copies of the blocks: after a block changes, write them again.
+- A tab list that scrolls gives no sign of the tabs it hides where scrollbars lie over the content (macOS, touch
+  screens) and the cut falls between two tabs. A mark at the edge needs script or CSS that is not Baseline.
+  The maintainer accepted this limit and the next on 2026-12-13.
+- `::selection` and the `accent-color` of native controls stay the platform's.
 - Light DOM has no style boundary: a component's selectors reach a component nested inside it. Selectors use
   child combinators to stay narrow (U20). `@scope` closes this and is not Widely available before 2028-09.
 - A styled native element has no script, so nothing checks a page's markup against its contract before Phase 5.
