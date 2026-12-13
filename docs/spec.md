@@ -1,8 +1,8 @@
 # Spec: decisions and rationale
 
-The code, its tests and the reference pages say what the library does. This file keeps what they cannot say: why
-it is this way, what each alternative would have cost, the policies that no tool enforces, and the plan for what
-is not built yet. The foundation, the look, `m-button` and `m-tabs` are built (Phases 2 and 3); 4 and 5 are proposed.
+The code, its tests and the reference pages say what the library does. This file keeps what they cannot say: why it is
+this way, what each alternative would have cost, the policies that no tool enforces, and the plan for what is not built
+yet. The foundation, the look and the first wave of components are built (Phases 2 to 4); Phase 5 is proposed.
 
 `mantis-ui` is the component library of `mantis-js`. The core gives signals, a component base class and bindings;
 the library gives components built with them and adds nothing to the core's API. The core is its only runtime
@@ -33,8 +33,8 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 ## Decisions
 
 U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. U19
-and U20 were made while building the foundation and wait for review. `U` numbers belong to this library, `D` numbers
-to the core.
+and U20 were made while building the foundation, U24 to U29 while building `m-dialog` and `m-toasts`: these eight
+wait for review. `U` numbers belong to this library, `D` numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -61,14 +61,20 @@ to the core.
 | U21 | The look | One sheet: every control is drawn in the page's ink on the page's own surface, with 1px lines and square corners, and one accent is spent on the primary action and the selected item. A button is a frame; a tab is a flap of the sheet, open to its panel. `DESIGN.md` records it. | Four other directions were drawn on the same two components and reviewed with the maintainer: a wall with labels (bars under plain text: the safe alternative), acetate over board (the most characteristic, with a leaf at 1.18:1 against its ground), a signal colour that fills the selected tab (the heaviest base to theme), and the category's standard of chips on a grey track. |
 | U22 | Radius of a tab | A tab takes `--m-radius` up to 0.75rem, also when `--m-tabs-radius` asks for more. The strip in the accent keeps to the straight part of the flap's top edge, so no radius bends it. | No limit: a theme with pill buttons turns a tab into an arch with no straight edge. A limit on the global token only: an explicit pill radius still breaks the shape. |
 | U23 | Tabs that do not fit | One row that scrolls, with the platform's thin scrollbar in the colour of the text. The element takes the list out of the Tab sequence, where Firefox would put a box that scrolls. | A hidden scrollbar: cleaner, and the only sign of more tabs is a label cut at the edge. Wrapping: every tab visible, but a flap cannot join its panel from a second row. |
+| U24 | Click outside a dialog | A click that starts and ends on the backdrop closes the dialog, with an empty `returnValue`. The backdrop is the dialog itself, and the body is its only child, covers it and scrolls in its place: the element tells outside from inside by the target of the event and reads no layout. | `closedby="any"`: no script, and Limited availability. Comparing the pointer with the dialog's box: a layout read, which `check` rejects in a module, and a press on the dialog's own scrollbar would count as outside. |
+| U25 | The page behind a dialog | It does not scroll: one rule of the block sets `overflow: hidden` on the root while a dialog is modal, however it was opened. Where scrollbars take space the page gets wider by one scrollbar while the dialog is open. | Script that pins the body and restores the scroll position: a listener and a layout read to save that shift. `scrollbar-gutter: stable` on the root, in the base layer: no shift, and a gutter on every page that never opens a dialog. |
+| U26 | How a dialog and a toast come and go | As the look policy says: at once in, and out in the time of `--m-motion` where the browser keeps a closing dialog on top (`overlay`, Chromium only today); elsewhere the dialog leaves at once. A toast leaves at once everywhere, because `bindList` removes an item when it leaves the array. | An enter transition with `@starting-style`, as the plan first said: against the policy approved with U21. An exit for toasts: a second timer and a leaving state in the element, or a core that waits before it removes an item. |
+| U27 | What `m-dialog` adds to the API | Nothing: no option, method, signal or event. A page opens it with the trigger or the native `showModal()`, hears the native `close` and reads `returnValue`, which the element empties unless a button with a `value` closed the dialog: natively Escape and a button with no `value` keep the one before. | `open()`, `close()` and a `dialog-close` event: three names for three things the platform already has, and a second way to do each. |
+| U28 | Toasts | `add(text)` and nothing else. Text only; six seconds, and longer while the pointer or the focus is on the list; `role="log"`, so that only what comes is announced; one list for the page, at the end corner of the window. | Options for the time, the kind and the corner, an action inside a toast, a handle to remove one: each a decision for every call, and an action in a message that leaves by itself is one that a keyboard or screen reader user may never reach. |
+| U29 | Sheets over the page | A dialog and a toast are the page's sheet again: its surface, a 1px frame of ink and no shadow, with corners that take `--m-radius` up to 0.75rem as a tab does (U22). The page behind a dialog is veiled with the surface at 80%, not darkened. | A shadow and a dark scrim, the category's standard: a second way to show depth in a look that has none, and in the dark scheme a scrim of ink is a white veil. No limit on the radius: a theme with pill buttons turns a dialog into a pill that cuts its text. |
 
 ## Kinds of component
 
 | Kind | Root | Ships | First wave |
 |---|---|---|---|
 | Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button (built) |
-| Behaviour over markup | A custom element around the markup: `<m-tabs>` | A block and a module | tabs (built), dialog |
-| Rendered from data | A custom element that clones a `<template>` from the page with `bindList` | A block and a module | toasts |
+| Behaviour over markup | A custom element around the markup: `<m-tabs>` | A block and a module | tabs, dialog (built) |
+| Rendered from data | A custom element that clones a `<template>` from the page with `bindList` | A block and a module | toasts (built) |
 
 ## Verification
 
@@ -121,7 +127,8 @@ gets a row below. No test can take the other path, so the row is the review.
 | Feature | Status on 2026-12-12 | Use |
 |---|---|---|
 | Nesting, `:has()`, `light-dark()`, `color-mix()`, `oklch()`, system colours, cascade layers, container size queries, logical properties, `:focus-visible`, `:user-invalid`, subgrid, `<dialog>`, `inert`, import maps, `modulepreload` | Widely available; `light-dark()` since 2026-11-13 is the newest | Free to use. |
-| `@starting-style`, `transition-behavior` | Newly; widely in 2027-02 | Enter and exit transitions, as enhancement only. |
+| `@starting-style`, `transition-behavior` | Newly; widely in 2027-02 | `transition-behavior`: the exit of a dialog, with `overlay` below. `@starting-style` is not used: a state arrives at once (U26). |
+| `overlay` | Limited: Chromium only | The exit of a dialog, inside `@supports (overlay: auto)` and with a test for each path: elsewhere the dialog leaves at once. |
 | `<details name>` | Newly; widely in 2027-03 | Not used. |
 | Popover | Newly; widely in 2027-07 | Not used. Menus, tooltips and other overlays wait for it. |
 | Invoker commands (`commandfor`) | Newly; widely in 2028-06 | Not used: a dialog is opened by its element's script. |
@@ -151,6 +158,8 @@ enforces:
   survive forced colours is a border, an outline or text, not a background or a shadow.
 - A state arrives at once and leaves in the time of `--m-motion`.
 - What sits in a box that scrolls draws its focus ring inside itself.
+- What lies over the page is the page's sheet with a frame of ink: no shadow, and no veil darker than the
+  surface (U29).
 
 ## Plan
 
@@ -161,10 +170,10 @@ Each phase ends with a stop, the measured numbers and the open questions.
   `AGENTS.md`, `docs/components.md` and `m-tabs` with the markup of U4 and a structural block.
 - Done on 2026-12-13: Phase 3, the visual language. Five directions were drawn on the two components and reviewed;
   the one chosen (U21) became the tokens of the base layer, `m-button` and the styled `m-tabs`.
-- Phase 4, the rest of the first wave. `m-dialog` adds to `<dialog>` what it lacks on the Baseline floor: opening
-  from a trigger, light dismiss, page scroll lock and an enter and exit transition. `m-toasts` is the first
-  component rendered from data: its data cannot exist as server HTML, its shape is the component's own, and it
-  exercises what the core has only unit-tested, `bindList` with effects per item that clean up after themselves.
+- Done on 2026-12-13: Phase 4, the rest of the first wave. `m-dialog` adds to `<dialog>` what it lacks on the
+  Baseline floor: opening from a trigger, closing by a click outside, a page that stays still and an exit (U24 to
+  U27). `m-toasts` is the first component rendered from data: it clones the page's template with `bindList`, and
+  each toast owns a timer that the effect of its item clears (U28). Neither needed a change in the core.
 - Phase 5, page check. `mantis-ui/check.js` gives a page's own test the list of what is wrong in a document, each
   item with its fix: a component whose module was not imported, a name the library does not have, an option outside
   its list. It reads the same reference pages, with the parser the tests already use (`src/reference.js`, which
@@ -174,24 +183,27 @@ Each phase ends with a stop, the measured numbers and the open questions.
 
 ## Measurements
 
-On 2026-12-12, and on 2026-12-13 where a row gives two numbers (before and after Phase 3). Chromium 158, Firefox
-155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch
-projects, in Chromium, with every request delayed 100 ms; the page itself is the first round trip. U8 compares a
-library of 30 components on a page that uses 5.
+On 2026-12-12, and on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4). Chromium 158,
+Firefox 155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch
+projects, in Chromium, with every request delayed 100 ms; the page itself is the first round trip. U8 compares a library
+of 30 components on a page that uses 5.
 
 | What | Result |
 |---|---|
-| A page with no build that uses tabs downloads, besides itself | 6426 bytes in 3 requests, gzip -9: the core 4361, `tabs.js` 1441, the stylesheet 624. After Phase 3, 7288: `tabs.js` 1480 and the stylesheet 1447. All three are requested before any of them is answered. |
+| A page with no build that uses tabs downloads, besides itself | 6426 bytes in 3 requests, gzip -9: the core 4361, `tabs.js` 1441, the stylesheet 624. After Phase 3, 7288: `tabs.js` 1480 and the stylesheet 1447. After Phase 4, 7846: the stylesheet is 2005, of 14 000. All three are requested before any of them is answered. |
 | `tabs.js`, 1441 bytes before Phase 3 | About 200 are comments and 250 the text of its five errors. |
+| `dialog.js` and `toasts.js` | 942 and 964 bytes, of 1500. Their blocks are 54 and 24 lines, of 60; their pages 47 and 40 lines, of 60. |
 | Round trips until a component works | 2 with the core preloaded, about 220 ms. 3 without the preload, about 325 ms. |
 | The import map after the preload instead of before it | Works in Chromium and WebKit. Firefox ignores the import map, and no module loads. The page setup test fails on it. |
 | Tokens an agent writes | Three tabs: 118, against 268 with every attribute. The page setup, once per page: 103. Stylesheet links for four components: 93 one by one, 19 for one stylesheet. |
 | Tokens an agent reads to use tabs, before the Tokens table | 1171: `docs/components.md` 564 and `tabs.md` 607. |
-| `check`, warm, 42 tests, then 63 | 2.8 to 2.9 s, then 3.1 to 3.4 s |
-| `check:full`, warm, 126 tests on three engines, then 189 | 6.7 to 7.4 s, then 9.0 s |
+| `check`, warm, 42 tests, then 63, then 101 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s |
+| `check:full`, warm, 126 tests on three engines, then 189, then 303 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
+| A native modal `<dialog>` on the three engines | Focus goes in and comes back to the trigger, Escape closes, and a click on the backdrop has the dialog as its target. With `overflow: hidden` on the root a wheel does not scroll the page. Only Chromium has `overlay`: there a closing dialog fades in place, elsewhere it is gone at once. In Chromium a button with no `value` keeps the `returnValue` of the close before. |
+| What the tests of Phase 4 found in the tools | The pointer and an emulated media feature outlive a test file. WebKit keeps an emulated `reducedMotion` that is reset with `null`: reset it by name. The test runner moves a faked clock while it waits for the pointer. Each made a test fail only with the three engines together; then four full runs in a row passed. |
 | A native `<button>` with the browser's own style | 21 to 23 CSS pixels tall on the three engines, under the 24 that the tests require: a button needs its block. |
 
 Token counts use a local tokenizer as a proxy, so only the ratios matter.
@@ -221,6 +233,14 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   component; what a screen reader announces is not tested.
 - `m-tabs` implements horizontal tabs only: no `aria-orientation="vertical"`, no Delete key. Right to left:
   logical properties make layout follow the direction; arrow keys do not swap yet.
+- `m-dialog`: where scrollbars take space, the page gets wider by one scrollbar while a dialog is open (U25). A
+  click on the 1px frame counts as outside. Only Chromium has the exit (U26).
+- A form with fields in a dialog: Enter presses the form's first button, and the reference page puts the main one
+  last; a Cancel that submits also runs the form's validation unless it has `formnovalidate`. To settle with forms.
+- A toast that comes while a dialog is open stays under its veil, out of reach, and its time runs. A toast closed
+  from the keyboard leaves the focus on no element: the browser keeps the place, so the next Tab goes on from the
+  list. Nothing limits how many toasts show at once.
+- Nobody has checked on a phone that the page stays still behind a dialog, or heard a toast in a screen reader.
 - Sizes count comments: what explains a module to an agent also travels to the browser.
 - Both packages are `0.0.0` and private, pinned by commit. The pin names a commit of the core's pull request 7:
   it moves to a commit of `master` once that merges. A release needs a version above the legacy ones

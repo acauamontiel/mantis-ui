@@ -53,6 +53,17 @@ components:
     rounded: "{rounded.radius}"
     padding: "0 calc(1rem + 1px)"
     height: "2.5rem"
+  dialog:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.radius}"
+    padding: "1.5rem"
+    width: "32rem"
+  toast:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.text}"
+    rounded: "{rounded.radius}"
+    padding: "0.5rem 0.5rem 0.5rem 1rem"
 ---
 
 # Design System: mantis-ui
@@ -124,11 +135,14 @@ The stylesheet has no grid, container or viewport query: a component fills the i
 named with logical properties. Spaces come from the scale only. Controls are 2.5rem tall with `spacing.4` of inline
 padding. A tab panel starts `spacing.2` under the rail and pads `spacing.2` above and `spacing.4` below its content.
 Tabs that do not fit stay in one row that scrolls, with the platform's thin scrollbar in the ink at 45% (U23).
+A dialog is 32rem wide and the list of toasts 24rem; each gives way to a window narrower than itself plus
+`spacing.4` on each side.
 
 ## Elevation & Depth
 
-Flat. There are no shadows and no stacked surfaces; the selected tab joins its panel by leaving its lower edge open,
-not by rising above it.
+Flat. There are no shadows; the selected tab joins its panel by leaving its lower edge open, not by rising above
+it. What lies over the page, a dialog or a toast, is the same sheet with a 1px frame of ink, and the page behind a
+dialog is veiled with the surface at 80%, not darkened (U29).
 
 ## Shapes
 
@@ -153,10 +167,25 @@ element (-6px on a tab).
 - **Selected:** a flap with ink on three sides and no lower line, and an accent strip of `spacing.1` under its top
   line, inset by the corner radius.
 
+### Dialog
+
+- **Sheet:** the surface in a 1px ink frame, with `spacing.5` of padding and `spacing.4` between its parts. Its
+  corners take the radius up to 0.75rem. The heading is the page's.
+- **Actions:** a row at the end edge, `spacing.2` apart, the main one last and the only one in the accent.
+- **Veil:** the surface at 80% over the page.
+
+### Toasts
+
+- **Toast:** the surface in a 1px ink frame: the text, then its close button, which is a plain button. Its corners
+  take the radius up to 0.75rem.
+- **List:** at the end corner of the window, `spacing.4` from its edges, the toasts `spacing.2` apart and the
+  newest last.
+
 ### Motion
 
-A state arrives at once and leaves in `--m-motion` (200ms). Only `background-color` and `border-color` move, and only
-under `prefers-reduced-motion: no-preference`.
+A state arrives at once and leaves in `--m-motion` (200ms). Only `background-color` and `border-color` move, and the
+opacity of a closing dialog where the browser keeps it on top; all of it only under
+`prefers-reduced-motion: no-preference`. A dialog and a toast arrive at once, and a toast leaves at once.
 
 ## Do's and Don'ts
 
@@ -167,6 +196,7 @@ under `prefers-reduced-motion: no-preference`.
 - **Do** mark a state with a shape as well as a colour: the flap of the selected tab, the dashes of a disabled button.
 - **Do** read a role through the component's own name first, with the global token as the fallback.
 - **Do** draw a mark that must survive forced colours as a border, an outline or text.
+- **Do** draw what lies over the page as the sheet with a frame, and veil the page with the surface.
 
 ### Don't:
 

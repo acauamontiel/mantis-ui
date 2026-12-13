@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 2,
-	"generatedAt": "2026-12-13T14:51:15Z",
+	"generatedAt": "2026-12-13T16:40:00Z",
 	"title": "Design System: mantis-ui",
 	"extensions": {
 		"colorMeta": {
@@ -147,6 +147,22 @@
 			"description": "A rail of labels; the selected one is a flap open toward its panel, with an accent strip under its top line.",
 			"html": "<div class=\"ds-tabs\"><div class=\"ds-tabs-list\" role=\"tablist\" aria-label=\"Project\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\" type=\"button\">Overview</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" type=\"button\">Activity</button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\" type=\"button\">Settings</button></div><div class=\"ds-tabs-panel\" role=\"tabpanel\"><p>What the project is about.</p></div></div>",
 			"css": ".ds-tabs-list { display: flex; overflow-x: auto; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, currentColor 45%, transparent) transparent; } .ds-tabs-list::after { flex: 1; border-block-end: 1px solid; content: \"\"; } .ds-tab { flex: none; position: relative; min-block-size: 2.5rem; padding: 0 calc(var(--m-space-4) + 1px); border: 0; border-start-start-radius: min(var(--m-tabs-radius, var(--m-radius)), 0.75rem); border-start-end-radius: min(var(--m-tabs-radius, var(--m-radius)), 0.75rem); outline-offset: -6px; background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; transition: background-color var(--m-tabs-motion, var(--m-motion)); } .ds-tab::after { position: absolute; inset: 0; border-block-end: 1px solid; content: \"\"; } .ds-tab[aria-selected=\"true\"]::after { padding-inline: min(var(--m-tabs-radius, var(--m-radius)), 0.75rem); border: 1px solid; border-block-end: 0; border-radius: inherit; background: linear-gradient(var(--m-tabs-accent, var(--m-accent)) var(--m-space-1), transparent 0) content-box; } .ds-tab:not([aria-selected=\"true\"]):hover { background: color-mix(in oklab, currentColor 9%, transparent); transition-duration: 0s; } .ds-tab:not([aria-selected=\"true\"]):active { background: color-mix(in oklab, currentColor 20%, transparent); transition-duration: 0s; } .ds-tab:focus-visible { outline: 2px solid var(--m-text); } .ds-tabs-panel { margin-block-start: var(--m-space-2); padding-block: var(--m-space-2) var(--m-space-4); }"
+		},
+		{
+			"name": "Dialog",
+			"kind": "dialog",
+			"refersTo": "dialog",
+			"description": "The page's sheet again, over the page: a frame of ink, no shadow, the main action last. The page behind is veiled with the surface at 80%.",
+			"html": "<div class=\"ds-dialog\"><h2>Archive the project?</h2><p>It leaves the list. You can bring it back from the archive.</p><div class=\"ds-dialog-actions\"><button class=\"ds-dialog-button\" type=\"button\">Cancel</button><button class=\"ds-dialog-button ds-dialog-primary\" type=\"button\">Archive</button></div></div>",
+			"css": ".ds-dialog { display: grid; gap: var(--m-space-4); box-sizing: border-box; inline-size: 32rem; max-inline-size: 100%; padding: var(--m-space-5); border: 1px solid; border-radius: min(var(--m-radius), 0.75rem); background: var(--m-surface); color: var(--m-text); } .ds-dialog > * { margin: 0; } .ds-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--m-space-2); } .ds-dialog-button { min-block-size: 2.5rem; padding: 0 var(--m-space-4); border: 1px solid; border-radius: var(--m-radius); background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; } .ds-dialog-primary { border-color: var(--m-text); background: var(--m-accent); color: var(--m-on-accent); }"
+		},
+		{
+			"name": "Toast",
+			"kind": "feedback",
+			"refersTo": "toast",
+			"description": "A short message that leaves by itself: the sheet in a frame of ink, its text and a plain close button.",
+			"html": "<div class=\"ds-toast\"><p>Project saved</p><button class=\"ds-toast-close\" type=\"button\">Dismiss</button></div>",
+			"css": ".ds-toast { display: flex; align-items: center; gap: var(--m-space-4); box-sizing: border-box; inline-size: 24rem; max-inline-size: 100%; padding-block: var(--m-space-2); padding-inline: var(--m-space-4) var(--m-space-2); border: 1px solid; border-radius: min(var(--m-radius), 0.75rem); background: var(--m-surface); color: var(--m-text); } .ds-toast > p { flex: 1; margin: 0; } .ds-toast-close { min-block-size: 2.5rem; padding: 0 var(--m-space-4); border: 1px solid; border-radius: var(--m-radius); background: none; color: inherit; font: inherit; font-weight: 500; cursor: pointer; }"
 		}
 	],
 	"narrative": {
