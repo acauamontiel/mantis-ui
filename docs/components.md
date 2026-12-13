@@ -33,8 +33,22 @@ Every component follows them, so a reference page only says what is its own.
 - In: attributes and public methods. Out: read-only signals and bubbling events named `<component>-<event>`.
 - A module exports its element's class, the type that the core's `ref()` takes:
   `import { MTabs } from "mantis-ui/tabs/tabs.js"`.
-- To restyle, set a token (`--m-*`) on `:root` or on any element, or write CSS outside a layer: it wins over the
-  library's. Light and dark follow `color-scheme`; set it on an element to force one.
+- To restyle, set a token on `:root` or on any element, or write CSS outside a layer: it wins over the library's.
+  Light and dark follow `color-scheme`; set it on an element to force one.
+
+## Tokens
+
+| Token | Default | What takes it |
+|---|---|---|
+| `--m-surface` | near white; deep green in the dark scheme | the page's background |
+| `--m-text` | deep green; near white in the dark scheme | text, lines, frames and the focus ring |
+| `--m-accent` | lime, in both schemes | the primary action and the selected item |
+| `--m-on-accent` | deep green, in both schemes | text on the accent |
+| `--m-radius` | `0px` | corners |
+| `--m-motion` | `200ms` | the time a state takes to settle |
+| `--m-space-1`, `--m-space-2`, `--m-space-3`, `--m-space-4`, `--m-space-5` | 0.25, 0.5, 0.75, 1, 1.5rem | spacing |
+
+A region that sets `--m-surface` or `--m-text` paints itself with them: `background` and `color`.
 
 ## List
 

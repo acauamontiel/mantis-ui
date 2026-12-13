@@ -9,21 +9,26 @@
 			1rem / 1.5 system-ui,
 			sans-serif;
 
-		/* Provisional until the visual language is designed: system colours, so the look is the browser's. */
-		--m-surface: Canvas;
-		--m-text: CanvasText;
-		--m-border: color-mix(in srgb, CanvasText 30%, Canvas);
-		--m-focus: CanvasText;
+		/* One sheet: paper and ink, reversed in the dark scheme, and one accent. docs/components.md lists them. */
+		--m-surface: light-dark(oklch(0.985 0.004 110), oklch(0.235 0.035 158));
+		--m-text: light-dark(oklch(0.235 0.035 158), oklch(0.96 0.012 110));
+		--m-accent: oklch(0.85 0.19 132);
+		--m-on-accent: oklch(0.235 0.035 158);
+		--m-radius: 0px;
+		--m-motion: 200ms;
 		--m-space-1: 0.25rem;
 		--m-space-2: 0.5rem;
-		--m-space-3: 1rem;
+		--m-space-3: 0.75rem;
+		--m-space-4: 1rem;
+		--m-space-5: 1.5rem;
 
 		background: var(--m-surface);
 		color: var(--m-text);
 	}
 
+	/* The ring is the ink of the region the element is in, so it shows wherever text does. */
 	:focus-visible {
-		outline: 2px solid var(--m-focus);
+		outline: 2px solid var(--m-text);
 		outline-offset: 2px;
 	}
 }
@@ -35,11 +40,11 @@
 		> [data-ref="list"] {
 			display: flex;
 			gap: var(--m-space-1);
-			border-block-end: 1px solid var(--m-border);
+			border-block-end: 1px solid;
 		}
 
 		> [data-ref="list"] > [data-ref="tab"] {
-			padding: var(--m-space-2) var(--m-space-3);
+			padding: var(--m-space-2) var(--m-space-4);
 			border: 0;
 			border-block-end: 2px solid transparent;
 			background: none;
@@ -53,7 +58,7 @@
 		}
 
 		> [data-ref="panel"] {
-			padding-block: var(--m-space-3);
+			padding-block: var(--m-space-4);
 		}
 	}
 }

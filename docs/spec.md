@@ -195,7 +195,6 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   component; what a screen reader announces is not tested.
 - `m-tabs` implements horizontal tabs only: no `aria-orientation="vertical"`, no Delete key. Right to left:
   logical properties make layout follow the direction; arrow keys do not swap yet.
-- The tokens are provisional: system colours and three spaces, until Phase 3 designs them.
 - Sizes count comments: what explains a module to an agent also travels to the browser.
 - Both packages are `0.0.0` and private, pinned by commit. The pin names a commit of the core's pull request 7:
   it moves to a commit of `master` once that merges. A release needs a version above the legacy ones
