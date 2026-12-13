@@ -145,4 +145,58 @@
 			padding-block: var(--m-space-2) var(--m-space-4);
 		}
 	}
+	m-dialog {
+		> [data-ref="dialog"] {
+			box-sizing: border-box;
+			inline-size: 32rem;
+			max-inline-size: calc(100% - 2 * var(--m-space-4));
+			padding: 0;
+			border: 1px solid;
+			border-radius: min(var(--m-dialog-radius, var(--m-radius)), 0.75rem);
+			background: var(--m-dialog-surface, var(--m-surface));
+			color: var(--m-dialog-text, var(--m-text));
+			/* The body scrolls, not the dialog: a press on a scrollbar of the dialog would count as one outside. */
+			&[open] {
+				display: flex;
+				flex-direction: column;
+			}
+			&::backdrop {
+				background: color-mix(in oklab, var(--m-dialog-surface, var(--m-surface)) 80%, transparent);
+			}
+			/* Leaves in the time of the motion token where the browser keeps a closing dialog on top. */
+			@media (prefers-reduced-motion: no-preference) {
+				@supports (overlay: auto) {
+					&,
+					&::backdrop {
+						transition-property: opacity, display, overlay;
+						transition-duration: var(--m-dialog-motion, var(--m-motion));
+						transition-behavior: allow-discrete;
+					}
+					&:not([open]),
+					&:not([open])::backdrop {
+						opacity: 0;
+					}
+				}
+			}
+		}
+		> [data-ref="dialog"] > [data-ref="body"] {
+			display: grid;
+			gap: var(--m-space-4);
+			overflow: auto;
+			padding: var(--m-space-5);
+			> * {
+				margin: 0;
+			}
+			> [data-ref="actions"] {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: flex-end;
+				gap: var(--m-space-2);
+			}
+		}
+		/* The page stays still behind an open dialog. */
+		:root:has(& > [data-ref="dialog"]:modal) {
+			overflow: hidden;
+		}
+	}
 }
