@@ -36,6 +36,14 @@
 			}
 			// The modules come after the markup, as on a real page: the elements are already there when they are defined.
 			await Promise.all(pages.map((page) => reference(page).module).map((module) => module && import(module)));
+			// A toast shows when the page calls add(): here a button of the gallery does, after the example.
+			const toasts = main.querySelector("m-toasts");
+			const show = toasts.closest("section").appendChild(document.createElement("button"));
+			show.className = "m-button";
+			show.type = "button";
+			show.textContent = "Show a toast";
+			let shown = 0;
+			show.addEventListener("click", () => toasts.add(`Project saved, ${++shown}`));
 		</script>
 	</head>
 	<body>

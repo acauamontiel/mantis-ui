@@ -199,4 +199,28 @@
 			overflow: hidden;
 		}
 	}
+	m-toasts {
+		position: fixed;
+		inset-block-end: var(--m-space-4);
+		inset-inline-end: var(--m-space-4);
+		z-index: 1;
+		display: grid;
+		gap: var(--m-space-2);
+		inline-size: min(24rem, 100% - 2 * var(--m-space-4));
+		> [data-ref="toast"] {
+			display: flex;
+			align-items: center;
+			gap: var(--m-space-4);
+			padding-block: var(--m-space-2);
+			padding-inline: var(--m-space-4) var(--m-space-2);
+			border: 1px solid;
+			border-radius: min(var(--m-toasts-radius, var(--m-radius)), 0.75rem);
+			background: var(--m-toasts-surface, var(--m-surface));
+			color: var(--m-toasts-text, var(--m-text));
+			> [data-ref="text"] {
+				flex: 1;
+				margin: 0;
+			}
+		}
+	}
 }

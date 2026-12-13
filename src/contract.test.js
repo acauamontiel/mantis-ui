@@ -41,6 +41,13 @@ function scoped(block, name) {
 	);
 }
 
+// The elements of a fragment that name a part, with those inside a <template>: markup that an element clones.
+const named = (fragment) =>
+	[...fragment.querySelectorAll("[data-ref], template")].flatMap((element) => [
+		...(element.dataset.ref ? [element] : []),
+		...(element instanceof HTMLTemplateElement ? named(element.content) : []),
+	]);
+
 // Starts the element of an example away from the page with one attribute set. Returns the message of the error
 // it throws, or null.
 function startWith(example, name, attribute, value) {
@@ -71,7 +78,7 @@ function broken(directory, page, hasModule, css) {
 
 	const markup = document.createElement("template");
 	markup.innerHTML = examples.join("");
-	const used = [...markup.content.querySelectorAll("[data-ref]")].map((element) => element.dataset.ref);
+	const used = named(markup.content).map((element) => element.dataset.ref);
 	const block = blockOf(css, root);
 	const styled = selected(block);
 	for (const part of new Set(used))
@@ -193,6 +200,7 @@ test("an element that disagrees with its page about parts or options is reported
 			'<m-flawed id="one" tone="warm" colour="red">',
 			'\t<i data-ref="icon"></i>',
 			'\t<i data-ref="extra"></i>',
+			'\t<template><i data-ref="cloned"></i></template>',
 			"</m-flawed>",
 		),
 		"Tokens of its own: `--m-flawed-accent`, `--m-flawed-glow`.",
@@ -230,6 +238,7 @@ test("an element that disagrees with its page about parts or options is reported
 
 	expect(broken("flawed", page, true, css)).toEqual([
 		'm-flawed: data-ref="extra" is in an example but not in the Parts table.',
+		'm-flawed: data-ref="cloned" is in an example but not in the Parts table.',
 		'm-flawed: the part "label" is in the Parts table but in no example.',
 		'm-flawed: [data-ref="lable"] is in the stylesheet but not in the Parts table.',
 		'm-flawed: [size="huge"] is in the stylesheet but not in the Options table.',
