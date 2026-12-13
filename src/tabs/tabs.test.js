@@ -50,6 +50,8 @@ function detached(markup) {
 
 test("the element adds the roles, ids and references that the page leaves out", () => {
 	expect(automatic.list.getAttribute("role")).toBe("tablist");
+	// Firefox makes a box that scrolls a Tab stop of its own, and the list scrolls when its tabs do not fit.
+	expect(automatic.list.getAttribute("tabindex")).toBe("-1");
 	automatic.tabs.forEach((tab, index) => {
 		const panel = automatic.panels[index];
 		expect(tab.getAttribute("role")).toBe("tab");

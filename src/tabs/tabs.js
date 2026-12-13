@@ -41,6 +41,8 @@ export class MTabs extends Component {
 		this.#count = tabs.length;
 		this.#selected.set(panels.indexOf(visible[0]));
 		list.setAttribute("role", "tablist");
+		// A list that scrolls is a Tab stop of its own in Firefox.
+		list.tabIndex = -1;
 		tabs.forEach((tab, index) => {
 			const panel = panels[index];
 			const isSelected = () => this.#selected.get() === index;
