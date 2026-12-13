@@ -54,4 +54,5 @@ names the ones it reads. Spaces are a scale and have no such name.
 
 ## List
 
+- [`m-button`](../src/button/button.md): a button, framed or filled with the accent.
 - [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.

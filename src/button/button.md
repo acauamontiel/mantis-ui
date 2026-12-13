@@ -1,0 +1,27 @@
+# m-button
+
+A button: a class on the native element. It has no script, so the stylesheet is all it needs.
+
+```html
+<button class="m-button" type="button">Save</button>
+```
+
+Write only this, with a text that names the action. `type="button"` keeps it from submitting a form: leave it out
+on the button that submits. `disabled` is the native attribute.
+
+## Options
+
+| Attribute | Values | Effect |
+|---|---|---|
+| `data-variant` | `primary` | Filled with the accent: the main action of a view. Absent: a frame in the text colour. |
+
+```html
+<button class="m-button" data-variant="primary" type="button">Publish</button>
+<button class="m-button" type="button" disabled>Archive</button>
+```
+
+## API
+
+- State to style: `:hover`, `:active`, `:focus-visible` and `:disabled`, which also turns the frame into dashes.
+- Tokens of its own: `--m-button-radius`, `--m-button-accent`, `--m-button-on-accent`, `--m-button-motion` and
+  `--m-button-text`, the frame of the primary. Each falls back to the token without `button` in its name.

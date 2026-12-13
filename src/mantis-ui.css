@@ -34,6 +34,57 @@
 }
 
 @layer mantis.components {
+	.m-button {
+		min-block-size: 2.5rem;
+		padding: 0 var(--m-space-4);
+		border: 1px solid;
+		border-radius: var(--m-button-radius, var(--m-radius));
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+
+		/* A state arrives at once; only leaving it is animated. */
+		@media (prefers-reduced-motion: no-preference) {
+			transition-property: background-color, border-color;
+			transition-duration: var(--m-button-motion, var(--m-motion));
+
+			&:is(:hover, :active) {
+				transition-duration: 0s;
+			}
+		}
+
+		&:disabled {
+			border-style: dashed;
+			color: color-mix(in oklab, currentColor 58%, transparent);
+			cursor: default;
+		}
+
+		&:enabled:hover {
+			background: color-mix(in oklab, currentColor 9%, transparent);
+		}
+
+		&:enabled:active {
+			background: color-mix(in oklab, currentColor 20%, transparent);
+		}
+
+		/* The frame is the ink of the page: the label's colour would vanish where it equals the surface. */
+		&[data-variant="primary"]:enabled {
+			border-color: var(--m-button-text, var(--m-text));
+			background: var(--m-button-accent, var(--m-accent));
+			color: var(--m-button-on-accent, var(--m-on-accent));
+
+			&:hover {
+				background: color-mix(in oklab, var(--m-button-accent, var(--m-accent)) 88%, currentColor);
+			}
+
+			&:active {
+				background: color-mix(in oklab, var(--m-button-accent, var(--m-accent)) 76%, currentColor);
+			}
+		}
+	}
+
 	m-tabs {
 		display: block;
 
