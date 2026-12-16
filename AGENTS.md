@@ -48,7 +48,7 @@ back to the agent once. If it still fails, stop and explain.
 
 - a component module (as written, gzip -9): 1500 bytes
 - the stylesheet (as written, gzip -9): 14 000 bytes, and a component's block in it: 60 lines
-- a reference page, `docs/components.md` and `AGENTS.md`: 60 lines each, 120 characters wide
+- a reference page and `AGENTS.md`: 60 lines each; `docs/components.md`: 80; all 120 characters wide
 - the whole check: 10 seconds
 
 ## Docs

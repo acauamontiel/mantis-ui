@@ -32,9 +32,9 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 
 ## Decisions
 
-U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. U19
-and U20 were made while building the foundation, U24 to U29 while building `m-dialog` and `m-toasts`: these eight
-wait for review. `U` numbers belong to this library, `D` numbers to the core.
+U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. On
+2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building. `U` numbers belong to this
+library, `D` numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -95,11 +95,12 @@ stops catching its fault fails the check.
 | Budget, enforced by `check` | Limit | Measured |
 |---|---|---|
 | Component module as written, gzip -9 | 1500 bytes each | `tabs.js`: 1480 |
-| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 1447: the base layer and two blocks |
-| A component's block in the stylesheet | 60 lines | `m-tabs`: 60, written with no blank line (72 with one between rules); `.m-button`: 50 |
+| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 2005: the base layer and four blocks |
+| A component's block in the stylesheet | 60 lines | `m-tabs`: 60, written with no blank line (72 with one between rules); `m-dialog`: 54 |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md`, `AGENTS.md` | 60 lines each, 120 columns | 58 and 60 |
-| The whole `check` | 10 seconds | 3.1 to 3.4 s |
+| `docs/components.md` | 80 lines, 120 columns. The maintainer raised it from 60 on 2026-12-16: every component adds a line | 60 |
+| `AGENTS.md` | 60 lines, 120 columns | 60 |
+| The whole `check` | 10 seconds | 4.3 to 4.6 s |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.

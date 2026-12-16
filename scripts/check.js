@@ -19,7 +19,7 @@ const BUDGET = {
 /** Files an agent reads on every task, besides one reference page per component. */
 const DOCS = [
 	{ path: "AGENTS.md", maxLines: 60 },
-	{ path: "docs/components.md", maxLines: 60 },
+	{ path: "docs/components.md", maxLines: 80 },
 ];
 
 /** What a component module may not do, so that an element starts without making the browser lay the page out. */
