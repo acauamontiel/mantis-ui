@@ -59,6 +59,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-checkbox`](../src/checkbox/checkbox.md): a box to check, with its text.
 - [`m-dialog`](../src/dialog/dialog.md): a modal dialog opened from a trigger.
 - [`m-field`](../src/field/field.md): a label and a hint for a text control or for a group of choices.
+- [`m-pagination`](../src/pagination/pagination.md): links to the pages of one list.
 - [`m-radio`](../src/radio/radio.md): one choice of a group.
 - [`m-select`](../src/select/select.md): one choice from a list that opens.
 - [`m-switch`](../src/switch/switch.md): a setting that is on or off.

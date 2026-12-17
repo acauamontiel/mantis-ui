@@ -532,19 +532,68 @@
 			@media (prefers-reduced-motion: no-preference) {
 				transition-property: background-color;
 				transition-duration: var(--m-breadcrumb-motion, var(--m-motion));
-				&:is(:hover, :active) {
+				&:where(:hover, :active) {
 					transition-duration: 0s;
 				}
 			}
-			/* The page that is open reads as text. */
-			&[aria-current="page"] {
+			/* The page that is open reads as text. A state is in :where(), with the weight of the link: order decides. */
+			&:where([aria-current="page"]) {
 				font-weight: 500;
 				text-decoration: none;
 			}
-			&:not([aria-current="page"]):hover {
+			&:where(:not([aria-current="page"]):hover) {
 				background: color-mix(in oklab, currentColor 9%, transparent);
 			}
-			&:not([aria-current="page"]):active {
+			&:where(:not([aria-current="page"]):active) {
+				background: color-mix(in oklab, currentColor 20%, transparent);
+			}
+		}
+	}
+	.m-pagination {
+		> ol {
+			display: flex;
+			flex-wrap: wrap;
+			gap: var(--m-space-1);
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		/* An item with no link is a gap in the numbers, with the room of a link. */
+		> ol > li {
+			display: grid;
+			place-items: center;
+			min-inline-size: 2.5rem;
+			min-block-size: 2.5rem;
+		}
+		> ol > li > a {
+			box-sizing: border-box;
+			display: grid;
+			place-items: center;
+			min-inline-size: 2.5rem;
+			min-block-size: 2.5rem;
+			padding-inline: calc(var(--m-space-3) + 1px);
+			border-radius: var(--m-pagination-radius, var(--m-radius));
+			color: inherit;
+			font-weight: 500;
+			text-decoration: none;
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-pagination-motion, var(--m-motion));
+				&:where(:hover, :active, [aria-current="page"]) {
+					transition-duration: 0s;
+				}
+			}
+			/* The frame of the page that is open takes its pixel from the padding: no link changes size. */
+			&:where([aria-current="page"]) {
+				padding-inline: var(--m-space-3);
+				border: 1px solid var(--m-pagination-text, var(--m-text));
+				background: var(--m-pagination-accent, var(--m-accent));
+				color: var(--m-pagination-on-accent, var(--m-on-accent));
+			}
+			&:where(:not([aria-current="page"]):hover) {
+				background: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:where(:not([aria-current="page"]):active) {
 				background: color-mix(in oklab, currentColor 20%, transparent);
 			}
 		}
