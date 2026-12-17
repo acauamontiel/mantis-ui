@@ -47,6 +47,22 @@ export async function check(document) {
 		return hosts.get(contract);
 	};
 	const sample = (contract) => tag(shown(contract)[0]);
+	// What every example of a class holds inside the tag it is on, in any reference page, as selectors:
+	// input[type="checkbox"][role="switch"].
+	const every = document.createElement("template");
+	every.innerHTML = pages.flatMap((page) => reference(page).examples).join("");
+	const mark = (element) =>
+		element.localName +
+		["type", "role"]
+			.filter((name) => element.hasAttribute(name))
+			.map((name) => `[${name}="${element.getAttribute(name)}"]`)
+			.join("");
+	const held = (contract, name) => {
+		const [first = [], ...rest] = [...every.content.querySelectorAll(contract.root)]
+			.filter((host) => host.localName === name)
+			.map((host) => [...host.querySelectorAll("*")].map(mark));
+		return [...new Set(first)].filter((selector) => rest.every((marks) => marks.includes(selector)));
+	};
 
 	// owner: the element of the library that reads the data-ref of this element, when one does.
 	const visit = (element, owner) => {
@@ -79,6 +95,12 @@ export async function check(document) {
 					found.add(
 						`${tag(element)}: ${token} goes on ${takes.join(" or ")}, not on <${name}>. Write ${sample(contract)}.`,
 					);
+				for (const selector of held(contract, name))
+					if (!element.querySelector(selector))
+						found.add(
+							`${tag(element)}: ${token} holds <${selector.replace(/[[\]]+/g, " ").trim()}>, and none is inside. ` +
+								`Write it as the reference page of ${token} shows.`,
+						);
 			} else if (contract) found.add(`class="${token}" is an element of mantis-ui, not a class. Write <${token}>.`);
 			else
 				found.add(

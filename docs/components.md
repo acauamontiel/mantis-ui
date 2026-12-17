@@ -67,8 +67,8 @@ names the ones it reads. Spaces are a scale and have no such name.
 ## Check
 
 `mantis-ui/check.js` is to a page's markup what a type checker is to code: it lists the stylesheet or a module the
-page did not load, a tag, class, part, option or value the library does not have, and a class on an element it is
-not for, each with its fix. A name that starts with `m-` is the library's. Run it in the page's test, once loaded:
+page did not load, a tag, class, part, option or value the library does not have, and a class on the wrong element
+or without what it holds, each with its fix. A name that starts with `m-` is the library's. Run it in the page's test:
 
 ```js
 import { check } from "mantis-ui/check.js";

@@ -68,11 +68,24 @@ test("a class written as a tag and an element written as a class are told apart"
 
 test("a class on an element that its reference page does not show it on is reported, with the elements it goes on", async () => {
 	const wrong = '<input type="checkbox" class="m-checkbox" /><div class="m-field"></div>';
-	const right = '<fieldset class="m-field"></fieldset><label class="m-field"></label>';
+	const right =
+		'<fieldset class="m-field"><legend>Plan</legend><label>Free</label></fieldset><label class="m-field"></label>';
 
 	expect(await found(wrong + right)).toEqual([
 		'<input type="checkbox" class="m-checkbox">: m-checkbox goes on <label>, not on <input>. Write <label class="m-checkbox">.',
 		'<div class="m-field">: m-field goes on <label> or <fieldset>, not on <div>. Write <label class="m-field">.',
+	]);
+});
+
+test("a class on an element that lacks what every example of it holds is reported, with what is missing", async () => {
+	const wrong = '<label class="m-switch"><input type="checkbox" /> Wi-Fi</label><select class="m-select"></select>';
+	const right = '<label class="m-switch"><input type="checkbox" role="switch" checked /> Wi-Fi</label>';
+
+	expect(await found(wrong + right)).toEqual([
+		'<label class="m-switch">: m-switch holds <input type="checkbox" role="switch">, and none is inside. ' +
+			"Write it as the reference page of m-switch shows.",
+		'<select class="m-select">: m-select holds <option>, and none is inside. ' +
+			"Write it as the reference page of m-select shows.",
 	]);
 });
 
