@@ -223,4 +223,45 @@
 			}
 		}
 	}
+	.m-field {
+		display: grid;
+		gap: var(--m-space-1);
+		font-weight: 500;
+		&:has(> :disabled) {
+			color: color-mix(in oklab, currentColor 58%, transparent);
+		}
+		> small {
+			font-size: 0.875rem;
+			font-weight: 400;
+		}
+		/* The padding gives the frame of a control that fails its second pixel, so neither box nor text moves. */
+		> :is(input, textarea) {
+			box-sizing: border-box;
+			inline-size: 100%;
+			min-block-size: 2.5rem;
+			margin: 0;
+			padding: calc(var(--m-space-2) - 1px) var(--m-space-4);
+			border: 1px solid;
+			border-radius: var(--m-field-radius, var(--m-radius));
+			background: none;
+			color: inherit;
+			font: inherit;
+			font-weight: 400;
+			&::placeholder {
+				color: color-mix(in oklab, currentColor 70%, transparent);
+				opacity: 1;
+			}
+			&:disabled {
+				border-style: dashed;
+			}
+			&:user-invalid {
+				padding: calc(var(--m-space-2) - 2px) calc(var(--m-space-4) - 1px);
+				border-width: 2px;
+			}
+		}
+		> textarea {
+			border-radius: min(var(--m-field-radius, var(--m-radius)), 0.75rem);
+			resize: block;
+		}
+	}
 }

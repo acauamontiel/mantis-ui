@@ -1,0 +1,44 @@
+# m-field
+
+A field: a label, its text control and a hint, as a class on the native `<label>`. It has no script, so the
+stylesheet is all it needs.
+
+```html
+<label class="m-field">
+	Email
+	<input type="email" name="email" autocomplete="email" />
+</label>
+```
+
+Write only this. The label wraps its control, so neither needs an `id`. The control is an `<input>` of a type that
+takes text, or a `<textarea>`. A field is as wide as the place it is in, and the space between two fields is the
+page's.
+
+A hint is a `<small>` between the label's text and the control. It is inside the label, so it is read with it:
+
+```html
+<label class="m-field">
+	Password
+	<small>At least 12 characters.</small>
+	<input type="password" name="password" autocomplete="new-password" minlength="12" required />
+</label>
+```
+
+```html
+<label class="m-field">
+	Notes
+	<textarea name="notes" rows="3" placeholder="What the team should know"></textarea>
+</label>
+<label class="m-field">
+	Invoice number
+	<input name="invoice" value="2026-0042" disabled />
+</label>
+```
+
+## API
+
+- Validation is the platform's: `required`, `type`, `minlength`, `pattern`. The browser names the problem when the
+  form is submitted. A control that fails gets a frame of 2px once the user has tried it.
+- State to style: `:focus-visible`, `:user-invalid`, `::placeholder` and `:disabled`, which turns the frame into
+  dashes and dims the whole field.
+- Tokens: `--m-field-radius`. A `<textarea>` takes it up to `0.75rem`.
