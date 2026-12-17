@@ -598,4 +598,62 @@
 			}
 		}
 	}
+	.m-navbar {
+		display: flex;
+		align-items: center;
+		gap: var(--m-space-3);
+		border-block-end: 1px solid;
+		/* The link of the site. */
+		> [href]:first-child {
+			flex: none;
+			padding-block: var(--m-space-2);
+			color: inherit;
+			font-weight: 700;
+			text-decoration: none;
+		}
+		/* The list takes the room that is left and scrolls in it. Its padding is the room of a link's focus ring. */
+		> ul {
+			display: flex;
+			flex: 1;
+			gap: var(--m-space-1);
+			overflow-x: auto;
+			margin: 0;
+			padding: var(--m-space-1);
+			list-style: none;
+			scrollbar-width: thin;
+			scrollbar-color: color-mix(in oklab, currentColor 45%, transparent) transparent;
+		}
+		> ul > li > a {
+			box-sizing: border-box;
+			display: grid;
+			place-items: center;
+			min-block-size: 2.5rem;
+			padding-inline: calc(var(--m-space-3) + 1px);
+			border-radius: var(--m-navbar-radius, var(--m-radius));
+			color: inherit;
+			font-weight: 500;
+			text-decoration: none;
+			white-space: nowrap;
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-navbar-motion, var(--m-motion));
+				&:where(:hover, :active, [aria-current="page"]) {
+					transition-duration: 0s;
+				}
+			}
+			/* The frame of the page that is open takes its pixel from the padding: no link changes size. */
+			&:where([aria-current="page"]) {
+				padding-inline: var(--m-space-3);
+				border: 1px solid var(--m-navbar-text, var(--m-text));
+				background: var(--m-navbar-accent, var(--m-accent));
+				color: var(--m-navbar-on-accent, var(--m-on-accent));
+			}
+			&:where(:not([aria-current="page"]):hover) {
+				background: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:where(:not([aria-current="page"]):active) {
+				background: color-mix(in oklab, currentColor 20%, transparent);
+			}
+		}
+	}
 }
