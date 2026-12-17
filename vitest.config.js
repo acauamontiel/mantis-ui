@@ -13,7 +13,8 @@ export default defineConfig({
 			provider: playwright(),
 			headless: true,
 			screenshotFailures: false,
-			instances: [{ browser: "chromium" }, { browser: "firefox" }, { browser: "webkit" }],
+			// Firefox gives the focus to one window at a time, so its pages take it from one another: one file at a time.
+			instances: [{ browser: "chromium" }, { browser: "firefox", fileParallelism: false }, { browser: "webkit" }],
 			// What a test cannot do from inside its page runs here, in Node, on the page that holds the test.
 			commands: {
 				emulateMedia: ({ page }, options) => page.emulateMedia(options),

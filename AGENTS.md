@@ -32,7 +32,7 @@ back to the agent once. If it still fails, stop and explain.
 4. One way to do each thing. Before adding a component, an option, a token or an alternative, stop and ask.
 5. Write the reference page first, then the tests, then the code. The page is the contract: shared tests run
    its examples and read its tables. Tests run in a real browser and sit next to the code (`tabs.test.js`).
-   Focus the starting element explicitly before sending keys: the first Tab of a fresh page differs by engine.
+   Focus the element that keys start from, and mount the stop a Tab lands on: engines differ at a document's ends.
 6. A page writes only what first paint and meaning need; the element adds what follows. No markup in JavaScript.
 7. An element that finds its markup or an option wrong throws `[m-tabs] …`: in one line, what it found and how
    to fix it. Every `throw` has a test.
