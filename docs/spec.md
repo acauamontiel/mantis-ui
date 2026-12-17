@@ -33,8 +33,8 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 ## Decisions
 
 U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. On
-2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building. U30 to U33 were made while
-building the page check and wait for their review. `U` numbers belong to this library, `D` numbers to the core.
+2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building, and on 2026-12-17 U30 to
+U33, made while building the page check. `U` numbers belong to this library, `D` numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -183,8 +183,9 @@ Each phase ends with a stop, the measured numbers and the open questions.
 - Done on 2026-12-17: Phase 5, the page check. `mantis-ui/check.js` gives a page's own test the list of what is
   wrong in a document, each line with its fix (U30 to U33). It reads the reference pages with the parser the tests
   use, `src/reference.js`, which ships with the package since then. It is to markup what a type checker is to code.
-- Later waves, each approved on its own: forms (field, checkbox, radio, switch, select), navigation (breadcrumb,
-  navbar, pagination), content (table, card, alert, prose). Overlays after popover is Widely available.
+- Approved on 2026-12-17, in progress: the forms wave (field, checkbox, radio, switch, select).
+- Later waves, each approved on its own: navigation (breadcrumb, navbar, pagination), content (table, card, alert,
+  prose). Overlays after popover is Widely available.
 
 ## Measurements
 
