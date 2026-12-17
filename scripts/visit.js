@@ -16,16 +16,18 @@ function fileFor(pathname) {
 // html      the document to serve; without it, the gallery (index.html)
 // ready     a selector: the page is ready when it matches and no custom element is left undefined
 // count     a selector: the number of elements that match it is reported
+// check     the function that docs/components.md gives to run the page check from outside the page, as source
 // together  paths that must all be requested before any request is answered
 // patience  how long to wait, in milliseconds: for `ready`, and for a new request before answering without
 //           the paths of `together` that are still missing, which are reported as `waiting`
-export async function visit({ context }, { html, ready, count, together = [], patience = 3000 }) {
+export async function visit({ context }, { html, ready, count, check, together = [], patience = 3000 }) {
 	const page = await context.newPage();
 	const errors = [];
 	const requested = new Set();
 	const late = [];
 	let waiting = [];
 	let open = together.length === 0;
+	let checking = false;
 	let release;
 	const gate = new Promise((resolve) => {
 		release = resolve;
@@ -49,7 +51,7 @@ export async function visit({ context }, { html, ready, count, together = [], pa
 		if (pathname === "/" && html) return route.fulfill({ contentType: "text/html", body: html });
 		if (pathname === "/favicon.ico") return route.fulfill({ status: 204 });
 		if (together.length && pathname !== "/") {
-			if (open) late.push(pathname);
+			if (open && !checking) late.push(pathname);
 			requested.add(pathname);
 			clearTimeout(timer);
 			if (together.every((path) => requested.has(path))) openGate();
@@ -73,14 +75,14 @@ export async function visit({ context }, { html, ready, count, together = [], pa
 				)
 				.catch(() => {});
 		openGate();
-		const found = await page.evaluate(
-			(selector) => ({
-				undefined: [...new Set([...document.querySelectorAll(":not(:defined)")].map((element) => element.localName))],
-				count: selector ? document.querySelectorAll(selector).length : 0,
-			}),
+		const counted = await page.evaluate(
+			(selector) => (selector ? document.querySelectorAll(selector).length : 0),
 			count,
 		);
-		return { errors: errors.sort(), undefined: found.undefined, waiting, late, count: found.count };
+		// What the check requests is not the page's own loading.
+		checking = true;
+		const found = await page.evaluate(`(${check})()`);
+		return { errors: errors.sort(), check: found, waiting, late, count: counted };
 	} finally {
 		clearTimeout(timer);
 		await page.close();

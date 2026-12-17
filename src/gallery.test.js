@@ -9,7 +9,9 @@ import { listed, reference } from "./reference.js";
 const pages = import.meta.glob("./*/*.md", { query: "?raw", import: "default", eager: true });
 const CORE = "/node_modules/mantis-js/src/index.js";
 const LIBRARY = "/node_modules/mantis-ui/src";
-const clean = { errors: [], undefined: [], waiting: [], late: [] };
+const clean = { errors: [], check: [], waiting: [], late: [] };
+// The page check, as docs/components.md tells a test outside the page to run it.
+const [, check] = /`await page\.evaluate\((.+)\)`/.exec(index);
 
 const document = (head, body) =>
 	`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Test</title>${head}</head><body>${body}</body></html>`;
@@ -25,7 +27,7 @@ test("docs/components.md lists every reference page and nothing else", () => {
 test("the gallery renders every example of every reference page, with no error", async () => {
 	const examples = Object.values(pages).flatMap((page) => reference(page).examples);
 
-	const result = await commands.visit({ ready: "main > section", count: "main > section > div" });
+	const result = await commands.visit({ ready: "main > section", count: "main > section > div", check });
 
 	expect(result).toEqual({ ...clean, count: examples.length });
 });
@@ -38,13 +40,16 @@ test("the page setup of docs/components.md works as written, and no request wait
 		html: document(setup, tabs),
 		ready: '[role="tab"]',
 		count: '[role="tab"]',
+		check,
 		together: [CORE, `${LIBRARY}/mantis-ui.css`, `${LIBRARY}/tabs/tabs.js`],
 	});
 
 	expect(result).toEqual({ ...clean, count: 3 });
 });
 
-test("a request that waits for another, an undefined element, a missing file and an error are reported", async () => {
+test("a request that waits for another, a fault in the markup, a missing file and an error are reported", async () => {
+	const names = listed(index).map((path) => reference(pages[path.replace("src/", "./")]).name);
+
 	const head = `
 		<script type="importmap">{ "imports": { "mantis-js": "${CORE}", "mantis-ui/": "${LIBRARY}/" } }</script>
 		<link rel="stylesheet" href="${LIBRARY}/mantis-ui.css">
@@ -57,6 +62,7 @@ test("a request that waits for another, an undefined element, a missing file and
 	const result = await commands.visit({
 		html: document(head, "<m-tabs></m-tabs><m-missing></m-missing>"),
 		ready: "m-tabs",
+		check,
 		together: [CORE, `${LIBRARY}/mantis-ui.css`, `${LIBRARY}/tabs/tabs.js`],
 		patience: 300,
 	});
@@ -67,7 +73,10 @@ test("a request that waits for another, an undefined element, a missing file and
 			'[mantis] ref("list") in M-TABS: expected 1 element with data-ref="list", found 0. Add the attribute, or use refs() for zero or many.',
 			"seeded",
 		],
-		undefined: ["m-missing"],
+		check: [
+			`<m-missing> is not in mantis-ui, which has ${names.join(", ")}. ` +
+				"Use one of them, or define your own element under another prefix.",
+		],
 		// Without the preload, the core is only requested once the module that imports it has arrived.
 		waiting: [CORE],
 		late: [CORE],
