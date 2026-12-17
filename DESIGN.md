@@ -96,6 +96,23 @@ components:
     padding: "0.1875rem"
     width: "2.75rem"
     height: "1.5rem"
+  nav-link:
+    textColor: "{colors.text}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius}"
+    padding: "0 calc(0.75rem + 1px)"
+    height: "2.5rem"
+  nav-link-open:
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.on-accent}"
+    typography: "{typography.label}"
+    rounded: "{rounded.radius}"
+    padding: "0 0.75rem"
+    height: "2.5rem"
+  breadcrumb-link:
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    padding: "0.25rem 0"
 ---
 
 # Design System: mantis-ui
@@ -131,8 +148,8 @@ Paper and ink, reversed in the dark scheme by `light-dark()`, and one lime accen
 
 ### Primary
 
-- **Lime** (`accent`): the fill of the primary button, of a checked box or radio and of a switch that is on, and
-  the strip under the top line of the selected tab.
+- **Lime** (`accent`): the fill of the primary button, of a checked box or radio, of a switch that is on and of the
+  page that is open in a navigation, and the strip under the top line of the selected tab.
 - **Ink on Lime** (`on-accent`): the label or the mark on the accent, the same deep green in both schemes.
 
 ### Neutral
@@ -243,6 +260,19 @@ element (-6px on a tab).
 - **Hover / Press:** the tints of the Derived Tint Rule on a choice that is not made.
 - **Disabled:** dashed frame, text and mark at 58% ink, no fill.
 
+### Navigation
+
+- **Link of a list:** in a navigation bar and in a pagination, a label at weight 500, 2.5rem tall, with no frame,
+  no fill and no underline. Hover and press tint it like a button.
+- **The page that is open:** a frame of 1px in the page's ink filled with the accent, label in `on-accent`. Its
+  padding gives the pixel of the frame, and it takes no tint (U47).
+- **Navigation bar:** one row over a 1px ink line: the name of the site at weight 700, the list, and at the end
+  what the page adds. A list too long scrolls inside the bar, with the room of a focus ring around its links (U50).
+- **Breadcrumb:** links at weight 400 underlined with 1px of the ink, a slanted 1px line between two of them, and
+  the page that is open as text at weight 500 with no underline (U48).
+- **Pagination:** links 2.5rem wide or more, `spacing.1` apart; a gap in the numbers is text in the room of a
+  link (U49).
+
 ### Motion
 
 A state arrives at once and leaves in `--m-motion` (200ms). Only `background-color` and `border-color` move, and the
@@ -257,7 +287,7 @@ of a choice and the thumb of a switch do not move: they are there or not.
 - **Do** draw a new control with 1px ink lines on the page's surface, and take every colour, space, radius and
   duration from the tokens.
 - **Do** mark a state with a shape as well as a colour: the flap of the selected tab, the dashes of a disabled button,
-  the check of a box, the place of a switch's thumb, the second pixel of a frame.
+  the check of a box, the place of a switch's thumb, the frame of the page that is open, the second pixel of a frame.
 - **Do** read a role through the component's own name first, with the global token as the fallback.
 - **Do** draw a mark that must survive forced colours as a border, an outline or text.
 - **Do** draw what lies over the page as the sheet with a frame, and veil the page with the surface.

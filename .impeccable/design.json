@@ -207,6 +207,30 @@
 			"description": "A track with a thumb: a frame at the start when off, filled and at the end of an accent track when on.",
 			"html": "<label class=\"ds-switch\"><input type=\"checkbox\" role=\"switch\" checked /> Email notifications</label>",
 			"css": ".ds-switch { display: flex; gap: var(--m-space-2); inline-size: fit-content; padding-block: var(--m-space-1); } .ds-switch:has(> :disabled) { color: color-mix(in oklab, currentColor 58%, transparent); } .ds-switch > input { appearance: none; display: flex; flex: none; inline-size: 2.75rem; block-size: 1.5rem; margin: 0; padding: 0.1875rem; border: 1px solid; border-radius: var(--m-switch-radius, var(--m-radius)); background: none; color: inherit; cursor: pointer; transition: background-color var(--m-switch-motion, var(--m-motion)); } .ds-switch > input:disabled { border-style: dashed; cursor: default; } .ds-switch > input:enabled:hover { background-color: color-mix(in oklab, currentColor 9%, transparent); transition-duration: 0s; } .ds-switch > input:enabled:active { background-color: color-mix(in oklab, currentColor 20%, transparent); transition-duration: 0s; } .ds-switch > input:enabled:checked { border-color: var(--m-switch-text, var(--m-text)); background-color: var(--m-switch-accent, var(--m-accent)); color: var(--m-switch-on-accent, var(--m-on-accent)); transition-duration: 0s; } .ds-switch > input::before { padding: 0.4375rem; border: 1px solid; border-radius: calc(var(--m-switch-radius, var(--m-radius)) - 0.25rem); content: \"\"; } .ds-switch > input:checked::before { margin-inline-start: auto; padding: 0; border-width: 0.5rem; } .ds-switch > input:focus-visible { outline: 2px solid var(--m-text); outline-offset: 2px; }"
+		},
+		{
+			"name": "Navigation bar",
+			"kind": "nav",
+			"refersTo": "nav-link",
+			"description": "One row over a 1px ink line: the name of the site, a list of links that scrolls when it does not fit, and what the page adds at the end. The page that is open is framed and filled with the accent.",
+			"html": "<nav class=\"ds-navbar\" aria-label=\"Main\"><a href=\"/\">Mantis</a><ul><li><a href=\"/docs\" aria-current=\"page\">Docs</a></li><li><a href=\"/components\">Components</a></li><li><a href=\"/blog\">Blog</a></li></ul></nav>",
+			"css": ".ds-navbar { display: flex; align-items: center; gap: var(--m-space-3); border-block-end: 1px solid; > [href]:first-child { flex: none; padding-block: var(--m-space-2); color: inherit; font-weight: 700; text-decoration: none; } > ul { display: flex; flex: 1; gap: var(--m-space-1); overflow-x: auto; margin: 0; padding: var(--m-space-1); list-style: none; scrollbar-width: thin; scrollbar-color: color-mix(in oklab, currentColor 45%, transparent) transparent; } > ul > li > a { box-sizing: border-box; display: grid; place-items: center; min-block-size: 2.5rem; padding-inline: calc(var(--m-space-3) + 1px); border-radius: var(--m-navbar-radius, var(--m-radius)); color: inherit; font-weight: 500; text-decoration: none; white-space: nowrap; @media (prefers-reduced-motion: no-preference) { transition-property: background-color; transition-duration: var(--m-navbar-motion, var(--m-motion)); &:where(:hover, :active, [aria-current=\"page\"]) { transition-duration: 0s; } } &:where([aria-current=\"page\"]) { padding-inline: var(--m-space-3); border: 1px solid var(--m-navbar-text, var(--m-text)); background: var(--m-navbar-accent, var(--m-accent)); color: var(--m-navbar-on-accent, var(--m-on-accent)); } &:where(:not([aria-current=\"page\"]):hover) { background: color-mix(in oklab, currentColor 9%, transparent); } &:where(:not([aria-current=\"page\"]):active) { background: color-mix(in oklab, currentColor 20%, transparent); } } }"
+		},
+		{
+			"name": "Breadcrumb",
+			"kind": "nav",
+			"refersTo": "breadcrumb-link",
+			"description": "Underlined links with a slanted 1px line between two of them; the page that is open reads as text.",
+			"html": "<nav class=\"ds-breadcrumb\" aria-label=\"Breadcrumb\"><ol><li><a href=\"/\">Home</a></li><li><a href=\"/components\">Components</a></li><li><a href=\"/components/tabs\" aria-current=\"page\">Tabs</a></li></ol></nav>",
+			"css": ".ds-breadcrumb { > ol { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; } > ol > li { display: flex; align-items: center; } > ol > li + li::before { block-size: 1em; margin-inline: var(--m-space-2); border-inline-start: 1px solid; transform: skewX(-20deg); content: \"\"; } > ol > li > a { min-inline-size: 1.5rem; padding-block: var(--m-space-1); color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; @media (prefers-reduced-motion: no-preference) { transition-property: background-color; transition-duration: var(--m-breadcrumb-motion, var(--m-motion)); &:where(:hover, :active) { transition-duration: 0s; } } &:where([aria-current=\"page\"]) { font-weight: 500; text-decoration: none; } &:where(:not([aria-current=\"page\"]):hover) { background: color-mix(in oklab, currentColor 9%, transparent); } &:where(:not([aria-current=\"page\"]):active) { background: color-mix(in oklab, currentColor 20%, transparent); } } }"
+		},
+		{
+			"name": "Pagination",
+			"kind": "nav",
+			"refersTo": "nav-link-open",
+			"description": "Links at least 2.5rem wide and tall with no frame; the page that is open is framed and filled with the accent, and a gap in the numbers is text.",
+			"html": "<nav class=\"ds-pagination\" aria-label=\"Pagination\"><ol><li><a href=\"?page=1\">Previous</a></li><li><a href=\"?page=1\">1</a></li><li><a href=\"?page=2\" aria-current=\"page\">2</a></li><li><a href=\"?page=3\">3</a></li><li><a href=\"?page=3\">Next</a></li></ol></nav>",
+			"css": ".ds-pagination { > ol { display: flex; flex-wrap: wrap; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; } > ol > li { display: grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; } > ol > li > a { box-sizing: border-box; display: grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; padding-inline: calc(var(--m-space-3) + 1px); border-radius: var(--m-pagination-radius, var(--m-radius)); color: inherit; font-weight: 500; text-decoration: none; @media (prefers-reduced-motion: no-preference) { transition-property: background-color; transition-duration: var(--m-pagination-motion, var(--m-motion)); &:where(:hover, :active, [aria-current=\"page\"]) { transition-duration: 0s; } } &:where([aria-current=\"page\"]) { padding-inline: var(--m-space-3); border: 1px solid var(--m-pagination-text, var(--m-text)); background: var(--m-pagination-accent, var(--m-accent)); color: var(--m-pagination-on-accent, var(--m-on-accent)); } &:where(:not([aria-current=\"page\"]):hover) { background: color-mix(in oklab, currentColor 9%, transparent); } &:where(:not([aria-current=\"page\"]):active) { background: color-mix(in oklab, currentColor 20%, transparent); } } }"
 		}
 	],
 	"narrative": {
@@ -243,7 +267,7 @@
 		],
 		"dos": [
 			"Do draw a new control with 1px ink lines on the page's surface, and take every colour, space, radius and duration from the tokens.",
-			"Do mark a state with a shape as well as a colour: the flap of the selected tab, the dashes of a disabled button, the check of a box, the place of a switch's thumb, the second pixel of a frame.",
+			"Do mark a state with a shape as well as a colour: the flap of the selected tab, the dashes of a disabled button, the check of a box, the place of a switch's thumb, the frame of the page that is open, the second pixel of a frame.",
 			"Do read a role through the component's own name first, with the global token as the fallback.",
 			"Do draw a mark that must survive forced colours as a border, an outline or text."
 		],

@@ -85,12 +85,17 @@ numbers belong to this library, `D` numbers to the core.
 | U43 | A class on the wrong element | The page check reports a class of the library on an element that its reference page never shows it on, such as `m-checkbox` on the `<input>`, with the elements it goes on and the tag to write. It reads them from the examples of the page. | A column in every reference page that names the element: a second place for what each example shows. Silence: the blocks select the input inside its label, so the mistake is a control with the platform's look and no error. |
 | U44 | Firefox in the tests | Its test files run one at a time (`fileParallelism: false` on its instance). Firefox gives the focus to one window at a time, so pages that run together take it from one another: a key press loses its second half, a focus ring is gone before it is read. And no test lets Tab leave its document: it mounts the stop to land on, because the browser takes the focus some time later. Numbers are in Measurements. | Files in parallel, as on the other engines: three runs of four failed under load, each in another keyboard test. A retry for a test that fails: a real fault that comes and goes would pass too. A check in every test that its window kept the focus: it has to wait for an event that may not come. |
 | U45 | The budget of `docs/components.md` | 71 lines and one for each component: what every component shares stays as short as it was, and the list grows by the one line a component adds. Approved on 2026-12-17, when the file held 80 lines of 80 with nine components. | A fixed number that each wave raises by hand, or a list in a file of its own: one more file to read on every task. |
+| U46 | What a class holds | The page check reports a class of the library that sits on the right element with none of what every example of that class holds inside that tag, in any reference page: a tag, with its `type` and `role` where the examples write them. `m-switch` holds `<input type="checkbox" role="switch">`, `m-select` an `<option>`, a group of `m-field` a `<legend>` and a `<label>`. What only some examples hold is not asked for. | A list of what is required in every page: a second place to keep true. Silence: a switch with no role showed the platform's checkbox and passed. |
+| U47 | A navigation component | A class on the native `<nav>` around a list of links, with no script: `m-breadcrumb`, `m-pagination` and `m-navbar`. The page writes `aria-label`, which names the landmark, and `aria-current="page"` on the link of the page that is open: only the page knows both, and the block selects the state there. That link is told by a shape: text with no underline in a breadcrumb, a frame filled with the accent in the other two, which takes no tint. The states of a link sit in `:where()`, so that the link of a later block is never outweighed. | A custom element that finds the open page from the URL: script, and a rule for which link matches. A class on every part: 460 tokens for the three first examples, against 265. |
+| U48 | The breadcrumb | An `<ol>` of links from the home page to the page that is open, which is the last link. The stylesheet draws the line between two items as a slanted border: a shape, so nothing reads it aloud and no direction mirrors it. A trail too long for its line wraps. | A separator in the markup or in `content`: a screen reader may read it, and `content` with an alternative text is not Widely available. The open page as plain text: a second shape of item to write. |
+| U49 | Pagination | An `<ol>` of the links that the page or its server computes: each at least 2.5rem wide and tall with no frame, the page that is open framed and filled. Where there is no previous or no next page the item is left out, and an item with no link is a gap in the numbers. A row too long for its line wraps. | An element that renders the links from `page` and `total`: script, options and a rule for the URL of a page, which is the application's. A disabled link: HTML has none, and one made of `role` and `aria-disabled` is a link that goes nowhere. |
+| U50 | The navigation bar | The link of the site, a `<ul>` of links and, at the end of the bar, what the page writes after the list. A list too long scrolls inside the bar with a thin scrollbar, as a tab list does (U23), and leaves around its links the room of a focus ring. The bar draws a line under itself and has no position: where it sits is the page's layout. Nothing folds into a menu. | A menu button under some width: script, an overlay, which waits for popover (Browsers), and a query of the viewport, which a component may not make. Wrapping: a bar of two lines that pushes the page down. |
 
 ## Kinds of component
 
 | Kind | Root | Ships | Built |
 |---|---|---|---|
-| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button, field, select, checkbox, radio, switch |
+| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button, field, select, checkbox, radio, switch, breadcrumb, pagination, navbar |
 | Behaviour over markup | A custom element around the markup: `<m-tabs>` | A block and a module | tabs, dialog |
 | Rendered from data | A custom element that clones a `<template>` from the page with `bindList` | A block and a module | toasts |
 
@@ -109,18 +114,18 @@ stops catching its fault fails the check.
 | `src/contract.test.js` | A reference page, its element and its block agree on names, parts, options, values and the tokens of its own, and the element rejects a value outside its list with an error that names the valid ones. |
 | `src/stylesheet.test.js` | The stylesheet, read through the CSSOM: the two layers, one block per documented component, no token that is not declared, every role read through the component's own name (U9), no `!important` (inside a layer it would beat the page), logical properties only, motion only under `prefers-reduced-motion: no-preference` and only of properties that cause no layout, no viewport query. |
 | `src/gallery.test.js` | Real pages served as plain files, where the browser resolves the import map itself: the gallery renders every example, the page setup of `docs/components.md` works as written, no request waits for another, and the page check finds nothing, run as the index tells a test outside the page to run it. |
-| `src/check.test.js` | The page check (U30 to U33, U43) finds nothing in any example of any reference page, and gives the exact line for each kind of fault it knows, each seeded. |
+| `src/check.test.js` | The page check (U30 to U33, U43, U46) finds nothing in any example of any reference page, and gives the exact line for each kind of fault it knows, each seeded. |
 | `scripts/check.js` | The budgets below, the peer pin, and a component module that imports only the core and reads no layout. |
 
 | Budget, enforced by `check` | Limit | Measured |
 |---|---|---|
 | Component module as written, gzip -9 | 1500 bytes each | `tabs.js`: 1480 |
-| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 3148: the base layer and nine blocks |
+| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 3792: the base layer and twelve blocks |
 | A component's block in the stylesheet | 60 lines | `m-tabs`, `m-checkbox` and `m-switch`: 60, with no blank line (`m-tabs` has 72 with one between rules) |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 80 of 80 with nine components |
+| `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 83 of 83 with twelve components |
 | `AGENTS.md` | 60 lines, 120 columns | 60 |
-| The whole `check` | 10 seconds | 5.4 to 5.5 s |
+| The whole `check` | 10 seconds | 6.9 to 7.9 s (Known limits) |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.
@@ -147,14 +152,14 @@ gets a row below. No test can take the other path, so the row is the review.
 
 | Feature | Status on 2026-12-12 | Use |
 |---|---|---|
-| Nesting, `:has()`, `light-dark()`, `color-mix()`, `oklch()`, system colours, cascade layers, container size queries, logical properties, `:focus-visible`, `:user-invalid`, `:dir()`, `appearance`, `forced-colors`, `conic-gradient()`, subgrid, `<dialog>`, `inert`, import maps, `modulepreload` | Widely available; `light-dark()` since 2026-11-13 is the newest | Free to use. |
+| Nesting, `:has()`, `light-dark()`, `color-mix()`, `oklch()`, system colours, cascade layers, container size queries, logical properties, `:focus-visible`, `:user-invalid`, `:dir()`, `:where()`, `appearance`, `forced-colors`, `conic-gradient()`, `text-decoration-thickness`, `text-underline-offset`, subgrid, `<dialog>`, `inert`, import maps, `modulepreload` | Widely available; `light-dark()` since 2026-11-13 is the newest | Free to use. |
 | `@starting-style`, `transition-behavior` | Newly; widely in 2027-02 | `transition-behavior`: the exit of a dialog, with `overlay` below. `@starting-style` is not used: a state arrives at once (U26). |
 | `overlay` | Limited: Chromium only | The exit of a dialog, inside `@supports (overlay: auto)` and with a test for each path: elsewhere the dialog leaves at once. |
 | `<details name>` | Newly; widely in 2027-03 | Not used. |
 | Popover | Newly; widely in 2027-07 | Not used. Menus, tooltips and other overlays wait for it. |
 | Invoker commands (`commandfor`) | Newly; widely in 2028-06 | Not used: a dialog is opened by its element's script. |
 | `@scope` | Newly; widely in 2028-09 | Not used. See Known limits. |
-| `scrollbar-width`, `scrollbar-color` | Newly; widely from 2027-06 at the earliest | The thin bar of a tab list that scrolls, as enhancement only: without them the bar is the browser's own. |
+| `scrollbar-width`, `scrollbar-color` | Newly; widely from 2027-06 at the earliest | The thin bar of a tab list or of the list of a navigation bar that scrolls, as enhancement only: without them the bar is the browser's own. |
 | `resize` | Limited: not in Safari on iOS | The handle of a `<textarea>`, kept to the block axis, as enhancement only: without it a textarea keeps the height of its `rows`. |
 | Anchor positioning, `closedby`, `interpolate-size`, customizable `<select>`, `accent-color`, CSS module scripts | Limited | Not used. |
 
@@ -180,7 +185,8 @@ enforces:
 - A border exists only where a line is drawn, because forced colours paint a transparent one. A mark that must
   survive forced colours is a border, an outline or text, not a background or a shadow.
 - A state arrives at once and leaves in the time of `--m-motion`.
-- What sits in a box that scrolls draws its focus ring inside itself.
+- What sits in a box that scrolls draws its focus ring inside itself, or the box leaves the room of the ring
+  around it.
 - What lies over the page is the page's sheet with a frame of ink: no shadow, and no veil darker than the
   surface (U29).
 
@@ -204,15 +210,20 @@ Each phase ends with a stop, the measured numbers and the open questions.
   native elements with no script; validation, its messages and the list of a select stay the platform's. A form
   with fields works in `m-dialog`, and the page check reports a class on the wrong element (U34 to U44). The
   core is not changed.
-- Later waves, each approved on its own: navigation (breadcrumb, navbar, pagination), content (table, card, alert,
-  prose). Overlays after popover is Widely available.
+- Done on 2026-12-17: the navigation wave. `m-breadcrumb`, `m-pagination` and `m-navbar` are classes on the native
+  `<nav>` with no script, and the page marks the page that is open with `aria-current` (U47 to U50). The page
+  check reports a class that lacks what it holds (U46), and the list of `docs/components.md` has a budget that
+  grows with it (U45). The core's tests run Firefox one file at a time as well (D21).
+- Later waves, each approved on its own: content (table, card, alert, prose). Overlays after popover is Widely
+  available.
 
 ## Measurements
 
-On 2026-12-12, on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4), and on 2026-12-17
-for the page check and the forms wave. Chromium 158, Firefox 155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and
-the first paint times of U8 were measured in scratch projects, in Chromium, with every request delayed 100 ms; the
-page itself is the first round trip. U8 compares a library of 30 components on a page that uses 5.
+On 2026-12-12, on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4), and on
+2026-12-17 for the page check, the forms wave and the navigation wave. Chromium 158, Firefox 155, WebKit 26.6; 4
+vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch projects, in Chromium, with
+every request delayed 100 ms; the page itself is the first round trip. U8 compares a library of 30 components on a
+page that uses 5.
 
 | What | Result |
 |---|---|
@@ -225,8 +236,10 @@ page itself is the first round trip. U8 compares a library of 30 components on a
 | Tokens an agent writes | Three tabs: 118, against 268 with every attribute. The page setup, once per page: 103. Stylesheet links for four components: 93 one by one, 19 for one stylesheet. A form with a field, a select, two radios in a group and a checkbox: 137, against 267 with a wrapper, ids and classes on every part. |
 | Tokens an agent reads to use tabs, before the Tokens table | 1171: `docs/components.md` 564 and `tabs.md` 607. |
 | Tokens an agent reads to write a form | `docs/components.md` is now 1214; then the pages it needs: `field.md` 609, `select.md` 375, `checkbox.md` 419, `radio.md` 532, `switch.md` 395. |
-| `check`, warm, 42 tests, then 63, then 101, then 112, then 180 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s |
-| `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336, then 540 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s, then 24.7 to 25.6 s with the files of Firefox one at a time (15.3 to 15.9 s with them in parallel, U44) |
+| The three navigation components | No module. Their blocks are 46, 49 and 58 lines and add 644 bytes to the stylesheet; their pages are 25, 40 and 40 lines. |
+| Tokens an agent reads to write navigation | `docs/components.md` is now 1287; then the pages it needs: `breadcrumb.md` 272, `navbar.md` 431, `pagination.md` 456. The three first examples are 265 tokens as written. |
+| `check`, warm, 42 tests, then 63, then 101, then 112, then 180, then 220 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s, then 6.9 to 7.9 s |
+| `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336, then 540, then 660 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s, then 24.7 to 25.6 s with the files of Firefox one at a time (15.3 to 15.9 s with them in parallel, U44), then 32.7 to 34.6 s |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check. With the forms wave, 90 s: 51 s build the image and 24.7 s are the check. |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
@@ -234,7 +247,8 @@ page itself is the first round trip. U8 compares a library of 30 components on a
 | What the tests of Phase 4 found in the tools | The pointer and an emulated media feature outlive a test file. WebKit keeps an emulated `reducedMotion` that is reset with `null`: reset it by name. The test runner moves a faked clock while it waits for the pointer. Each made a test fail only with the three engines together; then four full runs in a row passed. |
 | What the tests of the forms wave found in the platform | Radios with one `name` and no form are one group across the document: a test mounts each group in a form. WebKit does not wrap the arrow keys from the last radio to the first. In `<form method="dialog">` Enter in a field presses the first submit button, and a submit button with no `value` checks the fields before it closes (U42). A disabled checkbox with `appearance: none` keeps a white veil at 50% in one engine until its background is set. |
 | Firefox and the focus of the window (U44) | With its files in parallel, 38 of 180 tests lost the focus of their window in one run, some with no input of their own; on Chromium and WebKit, one: the test that left its document with Shift+Tab. With one file at a time and a stop for that Tab, none on any engine. Under load (four busy loops on the 4 vCPUs) three full runs of four failed before, each in another keyboard test of Firefox, and none of six after. Before, 19 idle runs in a row passed after 2 had failed. |
-| The page check | `check.js` is 2251 bytes with gzip -9 and `reference.js` 1089: a test downloads them, a page does not. A call makes 5 requests, the index and the four pages, and takes 4 to 6 ms on the gallery (65 elements, Chromium, a local server); the first one also imports the module, 12 ms. An agent reads 198 tokens to use it, the section of `docs/components.md`, which is 1104 whole. With nine components and U43, `check.js` is 2363 bytes and a call makes 10 requests and takes 9 to 16 ms on the gallery (140 elements); the first, 17 ms. |
+| What the tests of the navigation wave found in the tools | Playwright's Firefox reports `scrollbar-width: none` on every element, so a test compares a thin scrollbar with what the browser reports for one. Firefox gives an edge a fraction of a pixel. Biome's `noDescendingSpecificity` compares the links of unrelated blocks, hence the `:where()` of U47. |
+| The page check | `check.js` is 2251 bytes with gzip -9 and `reference.js` 1089: a test downloads them, a page does not. A call makes 5 requests, the index and the four pages, and takes 4 to 6 ms on the gallery (65 elements, Chromium, a local server); the first one also imports the module, 12 ms. An agent reads 198 tokens to use it, the section of `docs/components.md`, which is 1104 whole. With nine components and U43, `check.js` is 2363 bytes and a call makes 10 requests and takes 9 to 16 ms on the gallery (140 elements); the first, 17 ms. With U46 and twelve pages it is 2741 bytes, a call makes 13 requests and takes 17 to 29 ms on the gallery of 199 elements. |
 | The check run from outside the page | An `import()` of `mantis-ui/check.js` inside Playwright's `page.evaluate` resolves through the import map of the page on the three engines. |
 | A native `<button>` with the browser's own style | 21 to 23 CSS pixels tall on the three engines, under the 24 that the tests require: a button needs its block. |
 
@@ -246,8 +260,8 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   it in the page's own test: a page with no test still gets nothing.
 - The page check reads markup, not behaviour. An element that threw when it started is defined, and the check
   finds nothing wrong: the browser reports that error. It does not look inside a shadow root, at the attributes of
-  a part, at what a class holds (an `m-switch` whose input has no `role` passes, and shows the platform's
-  checkbox), or at a `data-*` attribute that is no option. Its list of the
+  a part or at a `data-*` attribute that is no option. Of a class it asks only what every example holds (U46):
+  an attribute the page must write, such as `aria-label` or `aria-current`, is not checked. Its list of the
   attributes any element takes is written by hand: one the platform adds later is reported as an option until
   the list gets it.
 - A `data-ref` inside an element of the library is read by that element alone: the core's `ref()` never enters a
@@ -286,8 +300,14 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   has tried the control or the form, and a required switch gets the message of a checkbox.
 - `m-select` is for one choice, and its open list is the platform's. A browser's autofill paints a field as it
   likes. A choice that is made has no hover tint (U39).
-- Firefox runs its test files one at a time (U44): 9 s of `check:full`, which has no budget. The core's own
-  tests still run in parallel there; the same change is a proposal for `mantis-js`.
+- Firefox runs its test files one at a time (U44): 9 s of `check:full` with the forms wave. It has no budget.
+- `check` takes 6.9 to 7.9 s of its 10 with twelve components, against 5.4 to 5.5 s with nine. The content wave
+  has four components: it may not fit.
+- A navigation with no `aria-label` or with no page marked as open is still a valid one: no test and no check
+  reports it. With no script the library cannot write either.
+- `m-navbar` folds nothing into a menu. On a narrow screen its list scrolls, and where scrollbars lie over the
+  content only a link cut at the edge shows that there is more. Nobody has used the three on a phone or with a
+  screen reader, which may read the character a page writes for a gap of `m-pagination`.
 - A toast that comes while a dialog is open stays under its veil, out of reach, and its time runs. A toast closed
   from the keyboard leaves the focus on no element: the browser keeps the place, so the next Tab goes on from the
   list. Nothing limits how many toasts show at once.
