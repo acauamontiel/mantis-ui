@@ -57,6 +57,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-button`](../src/button/button.md): a button, framed or filled with the accent.
 - [`m-dialog`](../src/dialog/dialog.md): a modal dialog opened from a trigger.
 - [`m-field`](../src/field/field.md): a label, its text control and a hint.
+- [`m-select`](../src/select/select.md): one choice from a list that opens.
 - [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.
 - [`m-toasts`](../src/toasts/toasts.md): short messages that leave by themselves.
 

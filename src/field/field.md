@@ -40,5 +40,5 @@ A hint is a `<small>` between the label's text and the control. It is inside the
 - Validation is the platform's: `required`, `type`, `minlength`, `pattern`. The browser names the problem when the
   form is submitted. A control that fails gets a frame of 2px once the user has tried it.
 - State to style: `:focus-visible`, `:user-invalid`, `::placeholder` and `:disabled`, which turns the frame into
-  dashes and dims the whole field.
+  dashes and dims the control. The label stays in ink: it still says what the value is.
 - Tokens: `--m-field-radius`. A `<textarea>` takes it up to `0.75rem`.

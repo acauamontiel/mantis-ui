@@ -76,14 +76,14 @@ test("an input takes the whole radius, and a textarea stops at 0.75rem so that n
 	expect(radius(area)).toBe("12px");
 });
 
-test("a disabled field is told apart by its frame, and the whole field is dimmed", () => {
+test("a disabled control is told apart by its frame and is dimmed, and its label stays in ink", () => {
 	const [plain] = mount(plainExample);
 	const [, disabled] = mount(statesExample);
 
 	expect(getComputedStyle(control(plain)).borderBlockStartStyle).toBe("solid");
 	expect(getComputedStyle(control(disabled)).borderBlockStartStyle).toBe("dashed");
-	expect(getComputedStyle(disabled).color).not.toBe(getComputedStyle(plain).color);
-	expect(getComputedStyle(control(disabled)).color).toBe(getComputedStyle(disabled).color);
+	expect(getComputedStyle(disabled).color).toBe(getComputedStyle(plain).color);
+	expect(getComputedStyle(control(disabled)).color).not.toBe(getComputedStyle(disabled).color);
 });
 
 test("a control that fails gets a frame of 2px once the user has tried it, and nothing moves", async () => {
