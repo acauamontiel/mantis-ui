@@ -125,7 +125,7 @@ stops catching its fault fails the check.
 | Reference page | 60 lines each | `tabs.md`: 59 |
 | `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 83 of 83 with twelve components |
 | `AGENTS.md` | 60 lines, 120 columns | 60 |
-| The whole `check` | 10 seconds | 6.9 to 7.9 s (Known limits) |
+| The whole `check` | 10 seconds | 6.9 to 8.2 s (Known limits) |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.
@@ -238,7 +238,7 @@ page that uses 5.
 | Tokens an agent reads to write a form | `docs/components.md` is now 1214; then the pages it needs: `field.md` 609, `select.md` 375, `checkbox.md` 419, `radio.md` 532, `switch.md` 395. |
 | The three navigation components | No module. Their blocks are 46, 49 and 58 lines and add 644 bytes to the stylesheet; their pages are 25, 40 and 40 lines. |
 | Tokens an agent reads to write navigation | `docs/components.md` is now 1287; then the pages it needs: `breadcrumb.md` 272, `navbar.md` 431, `pagination.md` 456. The three first examples are 265 tokens as written. |
-| `check`, warm, 42 tests, then 63, then 101, then 112, then 180, then 220 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s, then 6.9 to 7.9 s |
+| `check`, warm, 42 tests, then 63, then 101, then 112, then 180, then 220 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s, then 6.9 to 8.2 s: the same commit took 6.9 s and, an hour later, 7.7 to 8.0 s |
 | `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336, then 540, then 660 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s, then 24.7 to 25.6 s with the files of Firefox one at a time (15.3 to 15.9 s with them in parallel, U44), then 32.7 to 34.6 s |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check. With the forms wave, 90 s: 51 s build the image and 24.7 s are the check. |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
@@ -301,8 +301,8 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
 - `m-select` is for one choice, and its open list is the platform's. A browser's autofill paints a field as it
   likes. A choice that is made has no hover tint (U39).
 - Firefox runs its test files one at a time (U44): 9 s of `check:full` with the forms wave. It has no budget.
-- `check` takes 6.9 to 7.9 s of its 10 with twelve components, against 5.4 to 5.5 s with nine. The content wave
-  has four components: it may not fit.
+- `check` takes 6.9 to 8.2 s of its 10 with twelve components, against 5.4 to 5.5 s with nine, on a machine
+  whose speed changed by a second within an hour. The content wave has four components: it may not fit.
 - A navigation with no `aria-label` or with no page marked as open is still a valid one: no test and no check
   reports it. With no script the library cannot write either.
 - `m-navbar` folds nothing into a menu. On a narrow screen its list scrolls, and where scrollbars lie over the
