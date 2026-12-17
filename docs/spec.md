@@ -34,8 +34,9 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 
 U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. On
 2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building, and on 2026-12-17 U30 to
-U33, made while building the page check. U34 to U44 were made while building the forms wave on 2026-12-17 and
-wait for review. `U` numbers belong to this library, `D` numbers to the core.
+U33, made while building the page check, and then U34 to U44, made while building the forms wave, with the
+budget of U45. U46 to U50 were made while building the navigation wave on 2026-12-17 and wait for review. `U`
+numbers belong to this library, `D` numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -83,6 +84,7 @@ wait for review. `U` numbers belong to this library, `D` numbers to the core.
 | U42 | A form in a dialog | `m-dialog` makes each button of its form that has no `value` a `type="button"` that closes the dialog: it only closes, so it neither checks the fields nor takes the Enter of a field, which then presses the first button with a `value`. The platform checks the fields, and `submit`, which bubbles, reaches the page before the dialog closes: the page reads `new FormData(event.target)` and names no field inside the dialog. The core is not changed. | `formnovalidate` on Cancel, written by the page: Cancel is still the button that Enter presses, and an attribute to forget in silence. The main button first in the markup: against the order of the reference page. A `ref()` that enters a nested element: a change in the core for what `submit` already carries. |
 | U43 | A class on the wrong element | The page check reports a class of the library on an element that its reference page never shows it on, such as `m-checkbox` on the `<input>`, with the elements it goes on and the tag to write. It reads them from the examples of the page. | A column in every reference page that names the element: a second place for what each example shows. Silence: the blocks select the input inside its label, so the mistake is a control with the platform's look and no error. |
 | U44 | Firefox in the tests | Its test files run one at a time (`fileParallelism: false` on its instance). Firefox gives the focus to one window at a time, so pages that run together take it from one another: a key press loses its second half, a focus ring is gone before it is read. And no test lets Tab leave its document: it mounts the stop to land on, because the browser takes the focus some time later. Numbers are in Measurements. | Files in parallel, as on the other engines: three runs of four failed under load, each in another keyboard test. A retry for a test that fails: a real fault that comes and goes would pass too. A check in every test that its window kept the focus: it has to wait for an event that may not come. |
+| U45 | The budget of `docs/components.md` | 71 lines and one for each component: what every component shares stays as short as it was, and the list grows by the one line a component adds. Approved on 2026-12-17, when the file held 80 lines of 80 with nine components. | A fixed number that each wave raises by hand, or a list in a file of its own: one more file to read on every task. |
 
 ## Kinds of component
 
@@ -116,7 +118,7 @@ stops catching its fault fails the check.
 | The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 3148: the base layer and nine blocks |
 | A component's block in the stylesheet | 60 lines | `m-tabs`, `m-checkbox` and `m-switch`: 60, with no blank line (`m-tabs` has 72 with one between rules) |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md` | 80 lines, 120 columns. The maintainer raised it from 60 on 2026-12-16: every component adds a line | 80: the next component does not fit (Known limits) |
+| `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 80 of 80 with nine components |
 | `AGENTS.md` | 60 lines, 120 columns | 60 |
 | The whole `check` | 10 seconds | 5.4 to 5.5 s |
 
@@ -284,8 +286,6 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
   has tried the control or the form, and a required switch gets the message of a checkbox.
 - `m-select` is for one choice, and its open list is the platform's. A browser's autofill paints a field as it
   likes. A choice that is made has no hover tint (U39).
-- `docs/components.md` holds 80 lines of 80: the line of a tenth component does not fit. Its budget or its
-  content is the maintainer's to change before the next wave.
 - Firefox runs its test files one at a time (U44): 9 s of `check:full`, which has no budget. The core's own
   tests still run in parallel there; the same change is a proposal for `mantis-js`.
 - A toast that comes while a dialog is open stays under its veil, out of reach, and its time runs. A toast closed

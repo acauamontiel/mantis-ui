@@ -16,12 +16,6 @@ const BUDGET = {
 	docLineWidth: 120,
 };
 
-/** Files an agent reads on every task, besides one reference page per component. */
-const DOCS = [
-	{ path: "AGENTS.md", maxLines: 60 },
-	{ path: "docs/components.md", maxLines: 80 },
-];
-
 /** What a component module may not do, so that an element starts without making the browser lay the page out. */
 const LAYOUT_READ =
 	/\b(getBoundingClientRect|getClientRects|getComputedStyle|(offset|client|scroll)(Width|Height|Top|Left)|innerText)\b/;
@@ -41,6 +35,12 @@ process.chdir(fileURLToPath(new URL("..", import.meta.url)));
 const COMPONENTS = readdirSync("src", { withFileTypes: true })
 	.filter((entry) => entry.isDirectory())
 	.map((entry) => entry.name);
+
+/** Files an agent reads on every task, besides one reference page per component. The list has a line for each. */
+const DOCS = [
+	{ path: "AGENTS.md", maxLines: 60 },
+	{ path: "docs/components.md", maxLines: 71 + COMPONENTS.length },
+];
 
 // Every step returns { ok, detail, output, hint }: `detail` is printed when it passes, `output` and `hint` when it fails.
 
