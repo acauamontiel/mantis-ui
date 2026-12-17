@@ -36,12 +36,17 @@ export async function check(document) {
 	const found = new Set();
 	let used = false;
 
-	// The element that carries a component in its smallest example.
-	const sample = ({ examples, root }) => {
-		const template = document.createElement("template");
-		template.innerHTML = examples[0];
-		return tag(template.content.querySelector(root));
+	// The elements that carry a component in the examples of its reference page, the smallest example first.
+	const hosts = new Map();
+	const shown = (contract) => {
+		if (!hosts.has(contract)) {
+			const template = document.createElement("template");
+			template.innerHTML = contract.examples.join("");
+			hosts.set(contract, [...template.content.querySelectorAll(contract.root)]);
+		}
+		return hosts.get(contract);
 	};
+	const sample = (contract) => tag(shown(contract)[0]);
 
 	// owner: the element of the library that reads the data-ref of this element, when one does.
 	const visit = (element, owner) => {
@@ -67,8 +72,14 @@ export async function check(document) {
 		for (const token of element.classList) {
 			if (!/^m-[a-z]/.test(token)) continue;
 			const contract = contracts.get(token);
-			if (contract && !contract.module) own.push(contract);
-			else if (contract) found.add(`class="${token}" is an element of mantis-ui, not a class. Write <${token}>.`);
+			if (contract && !contract.module) {
+				own.push(contract);
+				const takes = [...new Set(shown(contract).map((host) => `<${host.localName}>`))];
+				if (!takes.includes(`<${name}>`))
+					found.add(
+						`${tag(element)}: ${token} goes on ${takes.join(" or ")}, not on <${name}>. Write ${sample(contract)}.`,
+					);
+			} else if (contract) found.add(`class="${token}" is an element of mantis-ui, not a class. Write <${token}>.`);
 			else
 				found.add(
 					`class="${token}" is not in mantis-ui, which has ${names}. ` +

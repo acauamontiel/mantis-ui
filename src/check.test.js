@@ -66,6 +66,16 @@ test("a class written as a tag and an element written as a class are told apart"
 	]);
 });
 
+test("a class on an element that its reference page does not show it on is reported, with the elements it goes on", async () => {
+	const wrong = '<input type="checkbox" class="m-checkbox" /><div class="m-field"></div>';
+	const right = '<fieldset class="m-field"></fieldset><label class="m-field"></label>';
+
+	expect(await found(wrong + right)).toEqual([
+		'<input type="checkbox" class="m-checkbox">: m-checkbox goes on <label>, not on <input>. Write <label class="m-checkbox">.',
+		'<div class="m-field">: m-field goes on <label> or <fieldset>, not on <div>. Write <label class="m-field">.',
+	]);
+});
+
 test("a value outside the list of an option is reported, on a custom element and on a native one", async () => {
 	const markup = `<template><m-tabs activation="auto"></m-tabs></template>
 		<button class="m-button" data-variant="secondary" type="button">Save</button>`;
