@@ -309,4 +309,65 @@
 			appearance: auto;
 		}
 	}
+
+	.m-checkbox {
+		display: flex;
+		gap: var(--m-space-2);
+		inline-size: fit-content;
+		padding-block: var(--m-space-1);
+		&:has(> :disabled) {
+			color: color-mix(in oklab, currentColor 58%, transparent);
+		}
+		> input {
+			appearance: none;
+			display: grid;
+			flex: none;
+			place-content: center;
+			inline-size: 1.5rem;
+			block-size: 1.5rem;
+			margin: 0;
+			border: 1px solid;
+			border-radius: min(var(--m-checkbox-radius, var(--m-radius)), 0.375rem);
+			background: none;
+			color: inherit;
+			cursor: pointer;
+			&:disabled {
+				border-style: dashed;
+				cursor: default;
+			}
+			&:user-invalid {
+				border-width: 2px;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-checkbox-motion, var(--m-motion));
+				&:is(:hover, :active, :checked, :indeterminate) {
+					transition-duration: 0s;
+				}
+			}
+			&:enabled:hover {
+				background-color: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:enabled:active {
+				background-color: color-mix(in oklab, currentColor 20%, transparent);
+			}
+			&:enabled:is(:checked, :indeterminate) {
+				border-color: var(--m-checkbox-text, var(--m-text));
+				background-color: var(--m-checkbox-accent, var(--m-accent));
+				color: var(--m-checkbox-on-accent, var(--m-on-accent));
+			}
+			/* The mark is made of lines, which stay where the system forces its colours. No direction mirrors it. */
+			&:is(:checked, :indeterminate)::before {
+				inline-size: 0.75rem;
+				border: solid;
+				border-width: 0 0 2px;
+				content: "";
+			}
+			&:checked:not(:indeterminate)::before {
+				block-size: 0.375rem;
+				border-width: 0 0 2px 2px;
+				transform: translateY(-0.125rem) rotate(-45deg);
+			}
+		}
+	}
 }

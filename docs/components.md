@@ -55,6 +55,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 ## List
 
 - [`m-button`](../src/button/button.md): a button, framed or filled with the accent.
+- [`m-checkbox`](../src/checkbox/checkbox.md): a box to check, with its text.
 - [`m-dialog`](../src/dialog/dialog.md): a modal dialog opened from a trigger.
 - [`m-field`](../src/field/field.md): a label, its text control and a hint.
 - [`m-select`](../src/select/select.md): one choice from a list that opens.
