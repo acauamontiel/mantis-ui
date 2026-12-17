@@ -55,6 +55,6 @@ back to the agent once. If it still fails, stop and explain.
 
 - `docs/components.md`: the page setup, the conventions of every component, the list and the page check. Read it first.
 - `src/tabs/`: a complete component. Copy its shape, then add a block to `src/mantis-ui.css` and a line to the list.
-- `DESIGN.md`: the look as built and its rules, about 2100 tokens. Read it before writing a component's block.
+- `DESIGN.md`: the look as built and its rules, about 3300 tokens. Read it before writing a component's block.
 - `node_modules/mantis-js/docs/api.md`, inside the container: the core's API reference at the version pinned here.
-- `docs/spec.md`: decisions and their reasons, about 8700 tokens. Open a section only when a rule needs its why.
+- `docs/spec.md`: decisions and their reasons, about 11 500 tokens. Open a section only when a rule needs its why.
