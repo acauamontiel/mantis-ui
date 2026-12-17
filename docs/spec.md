@@ -2,7 +2,7 @@
 
 The code, its tests and the reference pages say what the library does. This file keeps what they cannot say: why it is
 this way, what each alternative would have cost, the policies that no tool enforces, and the plan for what is not built
-yet. The foundation, the look and the first wave of components are built (Phases 2 to 4); Phase 5 is proposed.
+yet. The foundation, the look, the first wave of components and the page check are built (Phases 2 to 5).
 
 `mantis-ui` is the component library of `mantis-js`. The core gives signals, a component base class and bindings;
 the library gives components built with them and adds nothing to the core's API. The core is its only runtime
@@ -33,8 +33,8 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 ## Decisions
 
 U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. On
-2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building. `U` numbers belong to this
-library, `D` numbers to the core.
+2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building. U30 to U33 were made while
+building the page check and wait for their review. `U` numbers belong to this library, `D` numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -51,7 +51,7 @@ library, `D` numbers to the core.
 | U11 | The contract | The reference page is the contract. Tests read its examples and its tables of parts and options, and fail when the stylesheet or the element disagrees with them. | A manifest file per component: read without parsing a table, and a second place to keep in step with the page an agent reads. |
 | U12 | Verifying the look | Tests assert what must hold: axe-core on every documented example in both schemes, the focus ring, the target size, reduced motion and the stylesheet contract. No screenshots. | Screenshot comparison: it catches unintended visual change, for binary baselines per engine, an update at every intended change, and identical fonts, which only the container gives. |
 | U13 | Gallery | One page renders the `html` examples of every reference page: documentation, tests and demo share one source of markup. Served as plain files with its import map, it is also the smoke test of the path with no build. | A hand-written demo page per component, as `examples/tabs` in the core: no script of its own, and a second copy of every example to keep in step. |
-| U14 | Tooling | The core's `check`, hook, container and CI, copied and adapted. | A shared tooling package: one place to fix, and a third repository to version. Here a fix to `check.js` is made twice. |
+| U14 | Tooling | The core's `check`, hook, container and CI, copied and adapted. | A shared tooling package: one place to fix, and a third repository to version. Here a fix to `scripts/check.js` is made twice. |
 | U15 | Tabs | `m-tabs` started from the core's `examples/tabs` and changes here, first to the markup of U4. The example stays in the core. | Moving it: one implementation, but the core loses its only integration tests and the example its `AGENTS.md` points at. |
 | U16 | Core changes | The library never patches or wraps the core. A missing capability stops the work and becomes a proposal in the core's spec. Two so far, both made (core D19 and D20): `docs/api.md` ships in the core's package, so that agents here read the reference of the pinned version in `node_modules`, and the core is one module, which a page preloads with one line. | Copying the reference here: two files that drift apart. Preloading the core file by file: the same speed, and every page tied to the core's internal layout. |
 | U17 | Icons | Not part of the library. A component that needs a glyph takes inline `<svg>` or text from the page's markup. The 944 legacy SVG files went with the legacy. | An icon set: a second product to curate, and bytes that no budget here could hold. |
@@ -67,6 +67,10 @@ library, `D` numbers to the core.
 | U27 | What `m-dialog` adds to the API | Nothing: no option, method, signal or event. A page opens it with the trigger or the native `showModal()`, hears the native `close` and reads `returnValue`, which the element empties unless a button with a `value` closed the dialog: natively Escape and a button with no `value` keep the one before. | `open()`, `close()` and a `dialog-close` event: three names for three things the platform already has, and a second way to do each. |
 | U28 | Toasts | `add(text)` and nothing else. Text only; six seconds, and longer while the pointer or the focus is on the list; `role="log"`, so that only what comes is announced; one list for the page, at the end corner of the window. | Options for the time, the kind and the corner, an action inside a toast, a handle to remove one: each a decision for every call, and an action in a message that leaves by itself is one that a keyboard or screen reader user may never reach. |
 | U29 | Sheets over the page | A dialog and a toast are the page's sheet again: its surface, a 1px frame of ink and no shadow, with corners that take `--m-radius` up to 0.75rem as a tab does (U22). The page behind a dialog is veiled with the surface at 80%, not darkened. | A shadow and a dark scrim, the category's standard: a second way to show depth in a look that has none, and in the dark scheme a scrim of ink is a white veil. No limit on the radius: a theme with pill buttons turns a dialog into a pill that cuts its text. |
+| U30 | What the page check reports | The three kinds of the plan (a module not imported, a name the library does not have, a value outside its list) and four that are as silent: the stylesheet not loaded; on an element of the library, a plain attribute that is no option; an option spelt the other way (`variant` on a native element, `data-activation` on a custom one); a `data-ref` that only an element of the library can read and is not one of its parts. | Only the three: `<m-dialog open>`, `data-ref="content"` and a page with no stylesheet stay silent, and they are what an agent that guesses writes. What the check does not see is in Known limits. |
+| U31 | Whose a name is | A tag or a class that starts with `m-` and a letter is the library's. A tag that the page defines is left alone, and so are the refs and the `data-*` attributes that the library does not read. | Report only a name close to one of the library's: a distance and a threshold to tune, and `m-card` passes. The rule costs a line for each `m-auto` or `m-px` of a page that also uses Tailwind. |
+| U32 | The API of the check | `check(document)` gives lines of text and has no option. Every call reads the index and the reference pages again, from where the library is served, with the parser of the tests, which ships since then. | Rules to turn off, or a structured result: a second way to call it and a format to keep, where a test can filter the list. A cache: state between calls, to save five local requests. Contracts as generated JSON: a build step and a second copy of the contract. |
+| U33 | What a line of the check says | The opening tag as the page wrote it, what is wrong, the names the contract has and the fix, so that no other file has to be read. An unknown name gets the list of every component. Equal lines are reported once. | A pointer to the reference page: one more file to read for each fault. The list of every component grows with the library, 4 names today; the nearest name would replace it, at the cost of a distance function. |
 
 ## Kinds of component
 
@@ -89,7 +93,8 @@ stops catching its fault fails the check.
 | `src/examples.test.js` | Every `html` example of a reference page starts with no error, adds no element and moves no box. It passes axe-core in the light and in the dark scheme. Every Tab stop shows the focus ring, and every interactive element measures at least 24 by 24 CSS pixels. |
 | `src/contract.test.js` | A reference page, its element and its block agree on names, parts, options, values and the tokens of its own, and the element rejects a value outside its list with an error that names the valid ones. |
 | `src/stylesheet.test.js` | The stylesheet, read through the CSSOM: the two layers, one block per documented component, no token that is not declared, every role read through the component's own name (U9), no `!important` (inside a layer it would beat the page), logical properties only, motion only under `prefers-reduced-motion: no-preference` and only of properties that cause no layout, no viewport query. |
-| `src/gallery.test.js` | Real pages served as plain files, where the browser resolves the import map itself: the gallery renders every example, the page setup of `docs/components.md` works as written, and no request waits for another. |
+| `src/gallery.test.js` | Real pages served as plain files, where the browser resolves the import map itself: the gallery renders every example, the page setup of `docs/components.md` works as written, no request waits for another, and the page check finds nothing, run as the index tells a test outside the page to run it. |
+| `src/check.test.js` | The page check (U30 to U33) finds nothing in any example of any reference page, and gives the exact line for each kind of fault it knows, each seeded. |
 | `scripts/check.js` | The budgets below, the peer pin, and a component module that imports only the core and reads no layout. |
 
 | Budget, enforced by `check` | Limit | Measured |
@@ -98,9 +103,9 @@ stops catching its fault fails the check.
 | The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 2005: the base layer and four blocks |
 | A component's block in the stylesheet | 60 lines | `m-tabs`: 60, written with no blank line (72 with one between rules); `m-dialog`: 54 |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md` | 80 lines, 120 columns. The maintainer raised it from 60 on 2026-12-16: every component adds a line | 60 |
+| `docs/components.md` | 80 lines, 120 columns. The maintainer raised it from 60 on 2026-12-16: every component adds a line | 75 |
 | `AGENTS.md` | 60 lines, 120 columns | 60 |
-| The whole `check` | 10 seconds | 4.3 to 4.6 s |
+| The whole `check` | 10 seconds | 3.8 to 4.2 s |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.
@@ -175,19 +180,18 @@ Each phase ends with a stop, the measured numbers and the open questions.
   Baseline floor: opening from a trigger, closing by a click outside, a page that stays still and an exit (U24 to
   U27). `m-toasts` is the first component rendered from data: it clones the page's template with `bindList`, and
   each toast owns a timer that the effect of its item clears (U28). Neither needed a change in the core.
-- Phase 5, page check. `mantis-ui/check.js` gives a page's own test the list of what is wrong in a document, each
-  item with its fix: a component whose module was not imported, a name the library does not have, an option outside
-  its list. It reads the same reference pages, with the parser the tests already use (`src/reference.js`, which
-  stays out of the package until then). It is to markup what a type checker would be to code.
+- Done on 2026-12-17: Phase 5, the page check. `mantis-ui/check.js` gives a page's own test the list of what is
+  wrong in a document, each line with its fix (U30 to U33). It reads the reference pages with the parser the tests
+  use, `src/reference.js`, which ships with the package since then. It is to markup what a type checker is to code.
 - Later waves, each approved on its own: forms (field, checkbox, radio, switch, select), navigation (breadcrumb,
   navbar, pagination), content (table, card, alert, prose). Overlays after popover is Widely available.
 
 ## Measurements
 
-On 2026-12-12, and on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4). Chromium 158,
-Firefox 155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch
-projects, in Chromium, with every request delayed 100 ms; the page itself is the first round trip. U8 compares a library
-of 30 components on a page that uses 5.
+On 2026-12-12, on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4), and on 2026-12-17
+for the page check. Chromium 158, Firefox 155, WebKit 26.6; 4 vCPUs, wall-clock. Round trips and the first paint times
+of U8 were measured in scratch projects, in Chromium, with every request delayed 100 ms; the page itself is the first
+round trip. U8 compares a library of 30 components on a page that uses 5.
 
 | What | Result |
 |---|---|
@@ -198,21 +202,31 @@ of 30 components on a page that uses 5.
 | The import map after the preload instead of before it | Works in Chromium and WebKit. Firefox ignores the import map, and no module loads. The page setup test fails on it. |
 | Tokens an agent writes | Three tabs: 118, against 268 with every attribute. The page setup, once per page: 103. Stylesheet links for four components: 93 one by one, 19 for one stylesheet. |
 | Tokens an agent reads to use tabs, before the Tokens table | 1171: `docs/components.md` 564 and `tabs.md` 607. |
-| `check`, warm, 42 tests, then 63, then 101 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s |
-| `check:full`, warm, 126 tests on three engines, then 189, then 303 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s |
+| `check`, warm, 42 tests, then 63, then 101, then 112 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s |
+| `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
 | A native modal `<dialog>` on the three engines | Focus goes in and comes back to the trigger, Escape closes, and a click on the backdrop has the dialog as its target. With `overflow: hidden` on the root a wheel does not scroll the page. Only Chromium has `overlay`: there a closing dialog fades in place, elsewhere it is gone at once. In Chromium a button with no `value` keeps the `returnValue` of the close before. |
 | What the tests of Phase 4 found in the tools | The pointer and an emulated media feature outlive a test file. WebKit keeps an emulated `reducedMotion` that is reset with `null`: reset it by name. The test runner moves a faked clock while it waits for the pointer. Each made a test fail only with the three engines together; then four full runs in a row passed. |
+| The page check | `check.js` is 2251 bytes with gzip -9 and `reference.js` 1089: a test downloads them, a page does not. A call makes 5 requests, the index and the four pages, and takes 4 to 6 ms on the gallery (65 elements, Chromium, a local server); the first one also imports the module, 12 ms. An agent reads 198 tokens to use it, the section of `docs/components.md`, which is 1104 whole. |
+| The check run from outside the page | An `import()` of `mantis-ui/check.js` inside Playwright's `page.evaluate` resolves through the import map of the page on the three engines. |
 | A native `<button>` with the browser's own style | 21 to 23 CSS pixels tall on the three engines, under the 24 that the tests require: a button needs its block. |
 
 Token counts use a local tokenizer as a proxy, so only the ratios matter.
 
 ## Known limits
 
-- A page that forgets to import a module gets an element that does nothing, with no error. The page check of
-  Phase 5 reports it; until then nothing does.
+- A page that forgets to import a module gets an element that does nothing, with no error. The page check reports
+  it in the page's own test: a page with no test still gets nothing.
+- The page check reads markup, not behaviour. An element that threw when it started is defined, and the check
+  finds nothing wrong: the browser reports that error. It does not look inside a shadow root, at the attributes of
+  a part, at the native element a class is on, or at a `data-*` attribute that is no option. Its list of the
+  attributes any element takes is written by hand: one the platform adds later is reported as an option until
+  the list gets it.
+- A `data-ref` inside an element of the library is read by that element alone: the core's `ref()` never enters a
+  nested custom element. A component of the page cannot name a field inside `m-dialog` from outside; the field
+  goes in a custom element of the page, inside the body. The check says so.
 - Until its module runs, `m-tabs` shows only what `hidden` says: the right panel, and the rail under every tab.
   The flap of the selected tab is drawn on a box of its own, so nothing moves when it appears.
 - In forced colours the strip of the selected tab and every hover tint are gone; the flap's lines and the dashed
@@ -229,7 +243,7 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
 - `::selection` and the `accent-color` of native controls stay the platform's.
 - Light DOM has no style boundary: a component's selectors reach a component nested inside it. Selectors use
   child combinators to stay narrow (U20). `@scope` closes this and is not Widely available before 2028-09.
-- A styled native element has no script, so nothing checks a page's markup against its contract before Phase 5.
+- A styled native element has no script: only the page check holds a page's markup to its contract.
 - axe-core finds part of the accessibility problems. Keyboard behaviour is covered by tests written per
   component; what a screen reader announces is not tested.
 - `m-tabs` implements horizontal tabs only: no `aria-orientation="vertical"`, no Delete key. Right to left:

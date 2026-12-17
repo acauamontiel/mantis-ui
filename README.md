@@ -4,13 +4,14 @@ The component library of [mantis-js](https://github.com/acauamontiel/mantis-js),
 maintained by AI agents. A component is a markup contract, a block in one stylesheet and, only where the platform
 lacks the behaviour, a custom element in light DOM. No build step: a page loads the files as written.
 
-Status: the foundation, the visual language and the first four components are built: `m-button`, `m-tabs`,
-`m-dialog` and `m-toasts`. The original Stylus and Pug framework lives in the history of `master`.
+Status: the foundation, the visual language, the first four components (`m-button`, `m-tabs`, `m-dialog` and
+`m-toasts`) and the page check are built. The original Stylus and Pug framework lives in the history of `master`.
 
 ## Using it
 
-[docs/components.md](docs/components.md) shows how to set a page up and lists the components. Each one has a
-reference page with the markup to write, such as [src/tabs/tabs.md](src/tabs/tabs.md).
+[docs/components.md](docs/components.md) shows how to set a page up, lists the components and gives the check that
+a page's test runs on its markup. Each component has a reference page with the markup to write, such as
+[src/tabs/tabs.md](src/tabs/tabs.md).
 
 ## Working on it
 
