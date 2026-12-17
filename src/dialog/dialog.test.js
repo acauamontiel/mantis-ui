@@ -12,6 +12,8 @@ import "./dialog.js";
 document.head.appendChild(document.createElement("style")).textContent = stylesheet;
 
 const [example] = reference(page).examples;
+// The example with a field to fill in its form.
+const withField = example.replace("</p>", '</p><label class="m-field">Reason <input name="reason" required /></label>');
 
 let before;
 let trigger;
@@ -21,8 +23,8 @@ let cancel;
 let archive;
 
 // The example after a button of the page, in a region with the given inline style.
-function mount(style = "") {
-	document.body.innerHTML = `<button type="button">Before</button><div style="${style}">${example}</div>`;
+function mount(style = "", markup = example) {
+	document.body.innerHTML = `<button type="button">Before</button><div style="${style}">${markup}</div>`;
 	const part = (name) => document.querySelector(`m-dialog [data-ref="${name}"]`);
 	before = document.body.firstElementChild;
 	[trigger, dialog, title] = ["trigger", "dialog", "title"].map(part);
@@ -110,6 +112,38 @@ test("a button of the form closes the dialog, and returnValue is the value of th
 	await userEvent.click(cancel);
 
 	await expect.poll(() => closed).toEqual(["archive", ""]);
+});
+
+test("a button with no value becomes a plain button: it closes a form that is not valid, and sends no submit", async () => {
+	mount("", withField);
+	let submits = 0;
+	dialog.parentElement.addEventListener("submit", () => submits++);
+	dialog.returnValue = "left by an earlier close";
+	await open();
+	await userEvent.click(cancel);
+
+	expect([cancel.type, archive.type]).toEqual(["button", "submit"]);
+	expect(dialog.open).toBe(false);
+	expect(dialog.returnValue).toBe("");
+	expect(submits).toBe(0);
+});
+
+test("Enter in a field presses the button with a value: the fields are checked, then submit reaches the page", async () => {
+	mount("", withField);
+	const sent = [];
+	dialog.parentElement.addEventListener("submit", (event) => sent.push(new FormData(event.target).get("reason")));
+	await open();
+	dialog.querySelector("input").focus();
+	await userEvent.keyboard("{Enter}");
+
+	expect(dialog.open).toBe(true);
+	expect(sent).toEqual([]);
+
+	await userEvent.keyboard("moved{Enter}");
+
+	expect(sent).toEqual(["moved"]);
+	expect(dialog.open).toBe(false);
+	expect(dialog.returnValue).toBe("archive");
 });
 
 test("Escape and a click outside close the dialog with an empty returnValue", async () => {

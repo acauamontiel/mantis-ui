@@ -19,8 +19,9 @@ still behind it. Import `mantis-ui/dialog/dialog.js` to define the element.
 </m-dialog>
 ```
 
-Write only this. The element adds `type="button"` to the trigger and `aria-labelledby` to the dialog. The rest is
-the platform's: a button of `<form method="dialog">` closes the dialog, focus goes in and comes back to the trigger.
+Write only this. The element adds `aria-labelledby` to the dialog, and `type="button"` to the trigger and to each
+button with no `value`, which then only closes. The rest is the platform's: a button of `<form method="dialog">`
+closes the dialog, focus goes in and comes back to the trigger.
 
 ## Parts
 
@@ -37,6 +38,9 @@ the platform's: a button of `<form method="dialog">` closes the dialog, focus go
 - To open from a script, call `showModal()` on the `<dialog>`: the element has no method of its own.
 - `close`, the native event of the `<dialog>`, says that it closed. The dialog's `returnValue` is then the `value`
   of the button that closed it, and empty when the button has none, after Escape and after a click outside.
+- A form with fields works as anywhere. Enter in a field presses the first button with a `value`, the platform
+  checks the fields, and `submit` reaches the page before the dialog closes: `new FormData(event.target)` holds
+  the values. A button with no `value` closes without checking them.
 - While a dialog is open the page does not scroll, and nothing outside the dialog can be reached.
 - State to style: `[open]` on the `<dialog>`.
 - Tokens: `--m-dialog-surface`, `--m-dialog-text`, `--m-dialog-motion`, `--m-dialog-radius` (up to `0.75rem`).

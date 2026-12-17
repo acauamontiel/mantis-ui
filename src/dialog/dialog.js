@@ -33,6 +33,13 @@ export class MDialog extends Component {
 			trigger.type = "button";
 			bindEvent(trigger, "click", () => dialog.showModal());
 		}
+		// A button with no value only closes. As a submit button it would check the fields first, and Enter in a field
+		// would press it instead of the button that acts.
+		for (const button of dialog.querySelectorAll("button"))
+			if (button.type === "submit" && !button.value && button.form?.method === "dialog") {
+				button.type = "button";
+				bindEvent(button, "click", () => dialog.close(""));
+			}
 		// A press that starts inside and ends outside selects text: only one that starts outside closes.
 		let pressed;
 		bindEvent(dialog, "pointerdown", (event) => {
