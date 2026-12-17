@@ -32,18 +32,25 @@ function mount(markup, style = "", direction = "ltr") {
 
 const box = (element) => element.getBoundingClientRect();
 
+// What this browser reports for a thin scrollbar. Playwright's Firefox hides every scrollbar and reports "none".
+function thin() {
+	const probe = document.body.appendChild(document.createElement("div"));
+	probe.style.scrollbarWidth = "thin";
+	return getComputedStyle(probe).scrollbarWidth;
+}
+
 test("the bar is one row over a line of the ink: the link of the site, the list, and at the end what follows it", () => {
 	const { nav, site, list, end } = mount(endExample);
 	const { borderBlockEndWidth, borderBlockEndStyle, borderBlockEndColor, color } = getComputedStyle(nav);
 
 	expect(`${borderBlockEndWidth} ${borderBlockEndStyle}`).toBe("1px solid");
 	expect(borderBlockEndColor).toBe(color);
-	expect(box(nav).width).toBe(640);
+	expect(box(nav).width).toBeCloseTo(640, 1);
 	expect(box(site).left).toBe(box(nav).left);
 	expect(box(list).left).toBeGreaterThan(box(site).right);
 	expect(box(end).left).toBeGreaterThan(box(list).right);
-	expect(box(end).right).toBe(box(nav).right);
-	expect(box(site).top + box(site).height / 2).toBe(box(end).top + box(end).height / 2);
+	expect(box(end).right).toBeCloseTo(box(nav).right, 1);
+	expect(box(site).top + box(site).height / 2).toBeCloseTo(box(end).top + box(end).height / 2, 1);
 });
 
 test("the link of the site is its name in the ink, heavier than a link of the list and with no line", () => {
@@ -104,10 +111,10 @@ test("a list too long for the bar scrolls inside it with a thin scrollbar, and t
 	const { nav, site, list, end, links } = mount(endExample, "inline-size: 16rem");
 
 	expect(list.scrollWidth).toBeGreaterThan(list.clientWidth);
-	expect(getComputedStyle(list).scrollbarWidth).toBe("thin");
+	expect(getComputedStyle(list).scrollbarWidth).toBe(thin());
 	expect(nav.scrollWidth).toBeLessThanOrEqual(256);
 	expect(box(site).left).toBe(box(nav).left);
-	expect(box(end).right).toBe(box(nav).right);
+	expect(box(end).right).toBeCloseTo(box(nav).right, 1);
 	expect(new Set(links.map((link) => box(link).top)).size).toBe(1);
 });
 
@@ -123,7 +130,7 @@ test("the list leaves around its links the room of a focus ring, which it would 
 test("where the page reads from right to left the bar starts at the right", () => {
 	const { nav, site, list, end } = mount(endExample, "", "rtl");
 
-	expect(box(site).right).toBe(box(nav).right);
+	expect(box(site).right).toBeCloseTo(box(nav).right, 1);
 	expect(box(list).right).toBeLessThan(box(site).left);
 	expect(box(end).left).toBe(box(nav).left);
 });

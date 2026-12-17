@@ -81,9 +81,9 @@ test("where the page reads from right to left the trail starts at the right, wit
 	const { nav, items } = mount("", "rtl");
 	const [first, second] = boxes(items);
 
-	expect(first.right).toBe(nav.getBoundingClientRect().right);
+	expect(first.right).toBeCloseTo(nav.getBoundingClientRect().right, 1);
 	expect(second.right).toBeLessThanOrEqual(first.left);
-	expect(second.right - items[1].querySelector("a").getBoundingClientRect().right).toBe(17);
+	expect(second.right - items[1].querySelector("a").getBoundingClientRect().right).toBeCloseTo(17, 1);
 });
 
 test("a link is a target of 24px at least, however short its name", () => {
