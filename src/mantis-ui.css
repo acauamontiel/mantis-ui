@@ -503,4 +503,50 @@
 			}
 		}
 	}
+	.m-breadcrumb {
+		> ol {
+			display: flex;
+			flex-wrap: wrap;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+		> ol > li {
+			display: flex;
+			align-items: center;
+		}
+		/* The line between two items is a shape: a character would be read aloud. No direction mirrors a slash. */
+		> ol > li + li::before {
+			block-size: 1em;
+			margin-inline: var(--m-space-2);
+			border-inline-start: 1px solid;
+			transform: skewX(-20deg);
+			content: "";
+		}
+		> ol > li > a {
+			min-inline-size: 1.5rem;
+			padding-block: var(--m-space-1);
+			color: inherit;
+			text-decoration-thickness: 1px;
+			text-underline-offset: 0.25em;
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-breadcrumb-motion, var(--m-motion));
+				&:is(:hover, :active) {
+					transition-duration: 0s;
+				}
+			}
+			/* The page that is open reads as text. */
+			&[aria-current="page"] {
+				font-weight: 500;
+				text-decoration: none;
+			}
+			&:not([aria-current="page"]):hover {
+				background: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:not([aria-current="page"]):active {
+				background: color-mix(in oklab, currentColor 20%, transparent);
+			}
+		}
+	}
 }
