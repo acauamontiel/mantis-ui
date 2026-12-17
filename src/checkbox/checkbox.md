@@ -26,6 +26,7 @@ on the text checks the box. `checked` starts it checked, and `disabled` is the n
 
 ## API
 
+- Several checkboxes under one label are a group: a `<fieldset>` that [`m-field`](../field/field.md) styles.
 - `required` makes it mandatory. Validation is the platform's, and a box that fails gets a frame of 2px once the
   user has tried it.
 - A script that sets `indeterminate` on the input gets a dash: a box that stands for a group only part of which

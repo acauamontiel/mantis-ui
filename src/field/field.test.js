@@ -9,7 +9,7 @@ import page from "./field.md?raw";
 
 document.head.appendChild(document.createElement("style")).textContent = stylesheet;
 
-const [plainExample, hintExample, statesExample] = reference(page).examples;
+const [plainExample, hintExample, statesExample, groupExample] = reference(page).examples;
 
 afterEach(() => {
 	document.body.replaceChildren();
@@ -120,4 +120,32 @@ test("a placeholder keeps a contrast of 4.5 to 1 with the page, in both schemes"
 		expect(contrast(placeholder.color, surface), colorScheme).toBeGreaterThanOrEqual(4.5);
 	}
 	await commands.emulateMedia({ colorScheme: null });
+});
+
+test("a fieldset with the class is the field of a group: no frame of its own, and its legend is the label", () => {
+	const [group] = mount(groupExample);
+	const legend = group.querySelector("legend");
+	const hint = legend.querySelector("small");
+	const [first, second] = [...group.querySelectorAll("input")].map((box) => box.getBoundingClientRect());
+	const { borderBlockStartWidth, paddingInlineStart, marginInlineStart, minInlineSize } = getComputedStyle(group);
+	const weights = [legend, hint, group.querySelector("label")].map((element) => getComputedStyle(element).fontWeight);
+
+	expect([borderBlockStartWidth, paddingInlineStart, marginInlineStart, minInlineSize]).toEqual(Array(4).fill("0px"));
+	expect(group.getBoundingClientRect().width).toBe(320);
+	expect(legend.getBoundingClientRect().left).toBe(group.getBoundingClientRect().left);
+	expect(weights).toEqual(["500", "400", "400"]);
+	expect(getComputedStyle(hint).fontSize).toBe("14px");
+	expect(hint.getBoundingClientRect().top - legend.getBoundingClientRect().top).toBe(28);
+	expect(first.top - hint.getBoundingClientRect().bottom).toBe(8);
+	expect(second.top - first.bottom).toBe(12);
+});
+
+test("a disabled group dims each of its choices, and its legend stays in ink", () => {
+	const [plain] = mount(groupExample);
+	const [disabled] = mount(groupExample.replace("<fieldset ", "<fieldset disabled "));
+	const colour = (element) => getComputedStyle(element).color;
+
+	expect(colour(disabled.querySelector("legend"))).toBe(colour(plain.querySelector("legend")));
+	expect(colour(disabled.querySelector("label"))).not.toBe(colour(plain.querySelector("label")));
+	expect(getComputedStyle(disabled.querySelector("input")).borderBlockStartStyle).toBe("dashed");
 });
