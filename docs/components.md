@@ -58,3 +58,18 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-dialog`](../src/dialog/dialog.md): a modal dialog opened from a trigger.
 - [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.
 - [`m-toasts`](../src/toasts/toasts.md): short messages that leave by themselves.
+
+## Check
+
+`mantis-ui/check.js` is to a page's markup what a type checker is to code: it lists the stylesheet or a module the
+page did not load, and a tag, class, part, option or value the library does not have, each in a line with its fix.
+A tag or a class that starts with `m-` is taken as the library's. Run it in the page's own test, once it has loaded:
+
+```js
+import { check } from "mantis-ui/check.js";
+const found = await check(document); // [] when nothing is wrong
+```
+
+A test that drives the page from outside runs it in the page. With Playwright:
+`await page.evaluate(async () => (await import("mantis-ui/check.js")).check(document))`. The check reads the
+reference pages from where the library is served, so serve the package's `docs/` and `src/` as they are.

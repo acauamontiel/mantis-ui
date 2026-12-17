@@ -1,6 +1,6 @@
-// Reads a reference page (src/<name>/<name>.md), which is the contract of a component. The tests and the gallery
-// take what they know about a component from here, so that a page cannot say one thing and the library another.
-// Not part of the library's API.
+// Reads a reference page (src/<name>/<name>.md), which is the contract of a component. The tests, the gallery and
+// the page check (check.js) take what they know about a component from here, so that a page cannot say one thing
+// and the library another. It ships because check.js imports it: it is not part of the library's API.
 
 const quoted = (text) => [...text.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
 
