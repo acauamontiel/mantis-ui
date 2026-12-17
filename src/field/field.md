@@ -36,7 +36,8 @@ A hint is a `<small>` between the label's text and the control. It is inside the
 ```
 
 A group of choices is a `<fieldset>` with the same class. Its `<legend>` is the label, a hint is a `<small>` inside
-the legend, and each choice is an [`m-checkbox`](../checkbox/checkbox.md) or an [`m-radio`](../radio/radio.md):
+the legend, and each choice is an [`m-checkbox`](../checkbox/checkbox.md), an [`m-radio`](../radio/radio.md) or an
+[`m-switch`](../switch/switch.md):
 
 ```html
 <fieldset class="m-field">

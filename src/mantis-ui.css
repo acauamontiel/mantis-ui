@@ -442,4 +442,65 @@
 			}
 		}
 	}
+
+	.m-switch {
+		display: flex;
+		gap: var(--m-space-2);
+		inline-size: fit-content;
+		padding-block: var(--m-space-1);
+		&:has(> :disabled) {
+			color: color-mix(in oklab, currentColor 58%, transparent);
+		}
+		> [role="switch"] {
+			appearance: none;
+			display: flex;
+			flex: none;
+			inline-size: 2.75rem;
+			block-size: 1.5rem;
+			margin: 0;
+			padding: 0.1875rem;
+			border: 1px solid;
+			border-radius: var(--m-switch-radius, var(--m-radius));
+			background: none;
+			color: inherit;
+			cursor: pointer;
+			&:disabled {
+				border-style: dashed;
+				cursor: default;
+			}
+			&:user-invalid {
+				padding: 0.125rem;
+				border-width: 2px;
+			}
+			@media (prefers-reduced-motion: no-preference) {
+				transition-property: background-color;
+				transition-duration: var(--m-switch-motion, var(--m-motion));
+				&:is(:hover, :active, :checked) {
+					transition-duration: 0s;
+				}
+			}
+			&:enabled:hover {
+				background-color: color-mix(in oklab, currentColor 9%, transparent);
+			}
+			&:enabled:active {
+				background-color: color-mix(in oklab, currentColor 20%, transparent);
+			}
+			&:enabled:checked {
+				border-color: var(--m-switch-text, var(--m-text));
+				background-color: var(--m-switch-accent, var(--m-accent));
+				color: var(--m-switch-on-accent, var(--m-on-accent));
+			}
+			&::before {
+				padding: 0.4375rem;
+				border: 1px solid;
+				border-radius: calc(var(--m-switch-radius, var(--m-radius)) - 0.25rem);
+				content: "";
+			}
+			&:checked::before {
+				margin-inline-start: auto;
+				padding: 0;
+				border-width: 0.5rem;
+			}
+		}
+	}
 }

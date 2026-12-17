@@ -60,6 +60,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-field`](../src/field/field.md): a label and a hint for a text control or for a group of choices.
 - [`m-radio`](../src/radio/radio.md): one choice of a group.
 - [`m-select`](../src/select/select.md): one choice from a list that opens.
+- [`m-switch`](../src/switch/switch.md): a setting that is on or off.
 - [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.
 - [`m-toasts`](../src/toasts/toasts.md): short messages that leave by themselves.
 
