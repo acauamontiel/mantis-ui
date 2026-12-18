@@ -64,6 +64,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-radio`](../src/radio/radio.md): one choice of a group.
 - [`m-select`](../src/select/select.md): one choice from a list that opens.
 - [`m-switch`](../src/switch/switch.md): a setting that is on or off.
+- [`m-table`](../src/table/table.md): a table of data.
 - [`m-tabs`](../src/tabs/tabs.md): tabs that show one panel at a time.
 - [`m-toasts`](../src/toasts/toasts.md): short messages that leave by themselves.
 

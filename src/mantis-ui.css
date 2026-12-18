@@ -656,4 +656,25 @@
 			}
 		}
 	}
+	.m-table {
+		inline-size: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+		> caption {
+			padding-block-end: var(--m-space-2);
+			font-weight: 500;
+			text-align: start;
+		}
+		/* A ledger: a line under every row, none between two columns, and the first column at the edge. */
+		> :is(thead, tbody, tfoot) > tr > :is(th, td) {
+			padding: var(--m-space-2) var(--m-space-4) var(--m-space-2) 0;
+			border-block-end: 1px solid;
+			font-weight: 400;
+			text-align: start;
+			vertical-align: top;
+		}
+		> :is(thead, tbody, tfoot) > tr > th {
+			font-weight: 500;
+		}
+	}
 }
