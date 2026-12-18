@@ -63,6 +63,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 - [`m-field`](../src/field/field.md): a label and a hint for a text control or for a group of choices.
 - [`m-navbar`](../src/navbar/navbar.md): the bar with the link of the site and the list of its sections.
 - [`m-pagination`](../src/pagination/pagination.md): links to the pages of one list.
+- [`m-prose`](../src/prose/prose.md): running text that people wrote, such as rendered Markdown.
 - [`m-radio`](../src/radio/radio.md): one choice of a group.
 - [`m-select`](../src/select/select.md): one choice from a list that opens.
 - [`m-switch`](../src/switch/switch.md): a setting that is on or off.
