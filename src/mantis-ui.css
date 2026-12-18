@@ -677,4 +677,16 @@
 			font-weight: 500;
 		}
 	}
+	.m-card {
+		padding: var(--m-space-4);
+		border: 1px solid;
+		border-radius: min(var(--m-card-radius, var(--m-radius)), 0.75rem);
+		/* What it holds is the page's: its margins do not add to the padding. */
+		> :first-child {
+			margin-block-start: 0;
+		}
+		> :last-child {
+			margin-block-end: 0;
+		}
+	}
 }

@@ -56,6 +56,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 
 - [`m-breadcrumb`](../src/breadcrumb/breadcrumb.md): the way from the home page to the page that is open.
 - [`m-button`](../src/button/button.md): a button, framed or filled with the accent.
+- [`m-card`](../src/card/card.md): a frame around one thing among others.
 - [`m-checkbox`](../src/checkbox/checkbox.md): a box to check, with its text.
 - [`m-dialog`](../src/dialog/dialog.md): a modal dialog opened from a trigger.
 - [`m-field`](../src/field/field.md): a label and a hint for a text control or for a group of choices.
