@@ -12,11 +12,7 @@ document.head.appendChild(document.createElement("style")).textContent = stylesh
 const [middleExample, firstExample] = reference(page).examples;
 const CLEAR = "rgba(0, 0, 0, 0)";
 
-afterEach(async () => {
-	document.body.replaceChildren();
-	// The pointer outlives a test file: park it where no later example is rendered.
-	await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
-});
+afterEach(() => document.body.replaceChildren());
 
 // An example in a region 30rem wide with the given inline style and direction.
 function mount(markup, style = "", direction = "ltr") {

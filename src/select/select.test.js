@@ -11,11 +11,7 @@ document.head.appendChild(document.createElement("style")).textContent = stylesh
 
 const [fieldExample, aloneExample] = reference(page).examples;
 
-afterEach(async () => {
-	document.body.replaceChildren();
-	// The pointer outlives a test file: park it where no later example is rendered.
-	await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
-});
+afterEach(() => document.body.replaceChildren());
 
 // The selects of an example, mounted in a region 20rem wide with the given inline style and attributes.
 function mount(markup, style = "", direction = "ltr") {

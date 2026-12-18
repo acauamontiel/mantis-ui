@@ -6,6 +6,7 @@ import { visit } from "./scripts/visit.js";
 export default defineConfig({
 	test: {
 		include: ["src/**/*.test.js"],
+		setupFiles: ["./scripts/pointer.js"],
 		// One test of examples.test.js makes an element throw on purpose, and Chromium still prints that error.
 		onConsoleLog: (log) => !log.includes("[x-throws]"),
 		browser: {

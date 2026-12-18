@@ -13,11 +13,7 @@ const [plainExample, statesExample] = reference(page).examples;
 const CLEAR = "rgba(0, 0, 0, 0)";
 const ON_THE_TEXT = { position: { x: 40, y: 16 } };
 
-afterEach(async () => {
-	document.body.replaceChildren();
-	// The pointer outlives a test file: park it where no later example is rendered.
-	await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
-});
+afterEach(() => document.body.replaceChildren());
 
 // The radios of an example, mounted in a region 20rem wide with the given inline style. The region is a form, so
 // that two mounts of an example are two groups.

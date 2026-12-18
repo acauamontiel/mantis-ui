@@ -36,19 +36,14 @@ function detached(markup) {
 	return host;
 }
 
-// The pointer stays where a test leaves it, for the next test and the next file: over the list it would keep the
-// toasts, and over the corner where examples render it would hover them. The middle of the start edge is neither.
-const park = () => userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
-
-beforeEach(async () => {
+// The pointer is parked after a test that moved it (scripts/pointer.js): over the list it would keep the toasts.
+beforeEach(() => {
 	vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
 	mount();
-	await park();
 });
 
 afterEach(async () => {
 	document.body.innerHTML = "";
-	await park();
 	document.documentElement.removeAttribute("dir");
 	vi.useRealTimers();
 	await commands.emulateMedia({ colorScheme: null });
@@ -117,7 +112,8 @@ test("no toast leaves while the pointer is on the list", async () => {
 
 	expect(texts()).toEqual(["One"]);
 
-	await park();
+	// Away from the list: the middle of the start edge.
+	await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
 	vi.advanceTimersByTime(STAY);
 
 	expect(texts()).toEqual([]);

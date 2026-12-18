@@ -48,8 +48,6 @@ beforeEach(() => mount());
 
 afterEach(async () => {
 	document.body.innerHTML = "";
-	// The pointer stays where a test leaves it, also for the next file: away from where examples render.
-	await userEvent.hover(document.documentElement, { position: { x: 1, y: innerHeight / 2 } });
 	// Named, not null: WebKit keeps an emulated "reduce" when it is reset with null, also for the files after this.
 	await commands.emulateMedia({ colorScheme: null, reducedMotion: "no-preference" });
 });
