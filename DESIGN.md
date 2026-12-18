@@ -113,6 +113,18 @@ components:
     textColor: "{colors.text}"
     typography: "{typography.body}"
     padding: "0.25rem 0"
+  table-cell:
+    textColor: "{colors.text}"
+    typography: "{typography.body}"
+    padding: "0.5rem 1rem 0.5rem 0"
+  card:
+    textColor: "{colors.text}"
+    rounded: "{rounded.radius}"
+    padding: "1rem"
+  alert:
+    textColor: "{colors.text}"
+    rounded: "{rounded.radius}"
+    padding: "1rem 1rem 0.75rem"
 ---
 
 # Design System: mantis-ui
@@ -149,7 +161,7 @@ Paper and ink, reversed in the dark scheme by `light-dark()`, and one lime accen
 ### Primary
 
 - **Lime** (`accent`): the fill of the primary button, of a checked box or radio, of a switch that is on and of the
-  page that is open in a navigation, and the strip under the top line of the selected tab.
+  page that is open in a navigation, and the strip under the top line of the selected tab and of an alert.
 - **Ink on Lime** (`on-accent`): the label or the mark on the accent, the same deep green in both schemes.
 
 ### Neutral
@@ -272,6 +284,19 @@ element (-6px on a tab).
   the page that is open as text at weight 500 with no underline (U48).
 - **Pagination:** links 2.5rem wide or more, `spacing.1` apart; a gap in the numbers is text in the room of a
   link (U49).
+
+### Content
+
+- **Table:** a ledger. A 1px ink line under every row and none between columns, headers at weight 500, text at
+  the start, digits of one width, the first column at the edge of the table (U53).
+- **Card:** a frame of 1px with `spacing.4` of padding and the radius up to 0.75rem, and nothing else: no fill, no
+  shadow, no parts (U54).
+- **Alert:** the frame of a card with the accent strip of the selected tab under its top line. One look: no colour
+  says what kind of message it is, its words do (U55).
+- **Prose:** at most 70 characters wide, blocks `spacing.4` apart and a heading `spacing.5` after what comes
+  before; headings of 2, 1.5, 1.25 and 1rem at a line height of 1.25. A quote has a 1px line at its start, code in
+  a frame wraps, a rule is 1px of the ink (U56).
+- **Link in text:** the ink with a 1px underline, in an alert and in prose as in a breadcrumb.
 
 ### Motion
 

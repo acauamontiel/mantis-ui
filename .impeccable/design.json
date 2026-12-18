@@ -1,6 +1,6 @@
 {
 	"schemaVersion": 2,
-	"generatedAt": "2026-12-17T12:00:00Z",
+	"generatedAt": "2026-12-18T12:00:00Z",
 	"title": "Design System: mantis-ui",
 	"extensions": {
 		"colorMeta": {
@@ -231,6 +231,37 @@
 			"description": "Links at least 2.5rem wide and tall with no frame; the page that is open is framed and filled with the accent, and a gap in the numbers is text.",
 			"html": "<nav class=\"ds-pagination\" aria-label=\"Pagination\"><ol><li><a href=\"?page=1\">Previous</a></li><li><a href=\"?page=1\">1</a></li><li><a href=\"?page=2\" aria-current=\"page\">2</a></li><li><a href=\"?page=3\">3</a></li><li><a href=\"?page=3\">Next</a></li></ol></nav>",
 			"css": ".ds-pagination { > ol { display: flex; flex-wrap: wrap; gap: var(--m-space-1); margin: 0; padding: 0; list-style: none; } > ol > li { display: grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; } > ol > li > a { box-sizing: border-box; display: grid; place-items: center; min-inline-size: 2.5rem; min-block-size: 2.5rem; padding-inline: calc(var(--m-space-3) + 1px); border-radius: var(--m-pagination-radius, var(--m-radius)); color: inherit; font-weight: 500; text-decoration: none; @media (prefers-reduced-motion: no-preference) { transition-property: background-color; transition-duration: var(--m-pagination-motion, var(--m-motion)); &:where(:hover, :active, [aria-current=\"page\"]) { transition-duration: 0s; } } &:where([aria-current=\"page\"]) { padding-inline: var(--m-space-3); border: 1px solid var(--m-pagination-text, var(--m-text)); background: var(--m-pagination-accent, var(--m-accent)); color: var(--m-pagination-on-accent, var(--m-on-accent)); } &:where(:not([aria-current=\"page\"]):hover) { background: color-mix(in oklab, currentColor 9%, transparent); } &:where(:not([aria-current=\"page\"]):active) { background: color-mix(in oklab, currentColor 20%, transparent); } } }"
+		},
+		{
+			"name": "Table",
+			"kind": "custom",
+			"refersTo": "table-cell",
+			"description": "A ledger: a 1px ink line under every row and none between columns, headers at weight 500, digits of one width.",
+			"html": "<table class=\"ds-table\"><caption>Invoices of 2026</caption><thead><tr><th scope=\"col\">Number</th><th scope=\"col\">Client</th><th scope=\"col\">Total</th></tr></thead><tbody><tr><td>2026-0041</td><td>Northwind</td><td>1,200.00</td></tr><tr><td>2026-0042</td><td>Contoso</td><td>980.50</td></tr></tbody></table>",
+			"css": ".ds-table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; > caption { padding-block-end: var(--m-space-2); font-weight: 500; text-align: start; } > :is(thead, tbody, tfoot) > tr > :is(th, td) { padding: var(--m-space-2) var(--m-space-4) var(--m-space-2) 0; border-block-end: 1px solid; font-weight: 400; text-align: start; vertical-align: top; } > :is(thead, tbody, tfoot) > tr > th { font-weight: 500; } }"
+		},
+		{
+			"name": "Card",
+			"kind": "card",
+			"refersTo": "card",
+			"description": "A frame of 1px around one thing among others, with a padding and the radius up to 0.75rem; no fill and no shadow.",
+			"html": "<article class=\"ds-card\"><h3>Atlas</h3><p>Maps for the delivery team. Updated two days ago.</p><button type=\"button\">Open</button></article>",
+			"css": ".ds-card { padding: var(--m-space-4); border: 1px solid; border-radius: min(var(--m-radius), 0.75rem); > :first-child { margin-block-start: 0; } > :last-child { margin-block-end: 0; } }"
+		},
+		{
+			"name": "Alert",
+			"kind": "feedback",
+			"refersTo": "alert",
+			"description": "A message in the page: the frame of a card with the accent strip of the selected tab under its top line. One look, whatever the message.",
+			"html": "<div class=\"ds-alert\"><p><strong>Your trial ends in three days.</strong></p><p>Choose a plan to keep your projects.</p></div>",
+			"css": ".ds-alert { padding: calc(var(--m-space-3) + var(--m-space-1)) var(--m-space-4) var(--m-space-3); border: 1px solid; border-radius: min(var(--m-radius), 0.75rem); background: linear-gradient(var(--m-accent) var(--m-space-1), transparent 0) top / calc(100% - 2 * min(var(--m-radius), 0.75rem)) no-repeat; > :first-child { margin-block-start: 0; } > :last-child { margin-block-end: 0; } :where(a) { padding-block: var(--m-space-1); color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; } }"
+		},
+		{
+			"name": "Prose",
+			"kind": "custom",
+			"description": "Running text at most 70 characters wide: blocks a step apart, headings of 2, 1.5 and 1.25rem, a quote with a line at its start, code in a frame that wraps.",
+			"html": "<div class=\"ds-prose\"><h2>Getting started</h2><p>Install the package, then <a href=\"/docs/setup\">set up the page</a>. It takes <strong>two files</strong>.</p><ul><li>The stylesheet, for every component.</li><li>One module for each component with behaviour.</li></ul></div>",
+			"css": ".ds-prose { max-inline-size: 70ch; > :where(*) { margin-block: 0 var(--m-space-4); } > :is(h1, h2, h3, h4) { margin-block-start: var(--m-space-5); line-height: 1.25; } > :first-child { margin-block-start: 0; } > :last-child { margin-block-end: 0; } > h1 { font-size: 2rem; } > h2 { font-size: 1.5rem; } > h3 { font-size: 1.25rem; } > :is(ul, ol) { padding-inline-start: var(--m-space-5); } > blockquote { margin-inline: 0; padding-inline-start: var(--m-space-4); border-inline-start: 1px solid; } > hr { border: 0; border-block-start: 1px solid; color: inherit; } > pre { padding: var(--m-space-3); border: 1px solid; border-radius: min(var(--m-radius), 0.75rem); white-space: pre-wrap; overflow-wrap: anywhere; } :where(pre, :not(pre) > code) { font-size: 0.875em; } :where(a) { padding-block: var(--m-space-1); color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.25em; } :where(img) { max-inline-size: 100%; block-size: auto; } }"
 		}
 	],
 	"narrative": {

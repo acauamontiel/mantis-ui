@@ -35,8 +35,9 @@ Out of scope for now: an icon set, a theme builder, SSR, a scaffold CLI, skills,
 U1 to U18 were approved by the maintainer on 2026-12-12. On 2026-12-13 they revised U9 and approved U21 to U23. On
 2026-12-16 they approved U19, U20 and U24 to U29, which had been made while building, and on 2026-12-17 U30 to
 U33, made while building the page check, and then U34 to U44, made while building the forms wave, with the
-budget of U45. U46 to U50 were made while building the navigation wave on 2026-12-17 and wait for review. `U`
-numbers belong to this library, `D` numbers to the core.
+budget of U45. On 2026-12-18 they approved U46 to U50, made while building the navigation wave. U51 to U56 were
+made while building the content wave on 2026-12-18 and wait for review. `U` numbers belong to this library, `D`
+numbers to the core.
 
 | | Decision | Chosen | Cost of the alternative |
 |---|---|---|---|
@@ -90,12 +91,18 @@ numbers belong to this library, `D` numbers to the core.
 | U48 | The breadcrumb | An `<ol>` of links from the home page to the page that is open, which is the last link. The stylesheet draws the line between two items as a slanted border: a shape, so nothing reads it aloud and no direction mirrors it. A trail too long for its line wraps. | A separator in the markup or in `content`: a screen reader may read it, and `content` with an alternative text is not Widely available. The open page as plain text: a second shape of item to write. |
 | U49 | Pagination | An `<ol>` of the links that the page or its server computes: each at least 2.5rem wide and tall with no frame, the page that is open framed and filled. Where there is no previous or no next page the item is left out, and an item with no link is a gap in the numbers. A row too long for its line wraps. | An element that renders the links from `page` and `total`: script, options and a rule for the URL of a page, which is the application's. A disabled link: HTML has none, and one made of `role` and `aria-disabled` is a link that goes nowhere. |
 | U50 | The navigation bar | The link of the site, a `<ul>` of links and, at the end of the bar, what the page writes after the list. A list too long scrolls inside the bar with a thin scrollbar, as a tab list does (U23), and leaves around its links the room of a focus ring. The bar draws a line under itself and has no position: where it sits is the page's layout. Nothing folds into a menu. | A menu button under some width: script, an overlay, which waits for popover (Browsers), and a query of the viewport, which a component may not make. Wrapping: a bar of two lines that pushes the page down. |
+| U51 | The pointer in the tests | One setup file wraps the pointer actions of the test runner and, after a test that used one, parks the pointer at the middle of the start edge, where no example is rendered. No test parks it by itself. | Parking after every test: 45 ms each, 1.3 s of the check with 220 tests. Parking in each file that hovers, as before: a file that forgets leaves the pointer on the next file's example. |
+| U52 | A content component | A class on a native element around content that the page writes freely, with no script, no option and no token besides a role or the radius: `m-table`, `m-card`, `m-alert` and `m-prose`. The examples of such a class have no tag in common, so the page check (U46) asks nothing of what it holds, and a test of each holds that. A link in text is drawn in the ink with a 1px underline, as in a breadcrumb (U48), with a padding that makes it a target of 24px in a line of text. | A class on every part (`m-table__cell`): 252 tokens for the first table, against 159. An element that renders from data: the page or its server already has the markup. |
+| U53 | The table | A class on `<table>`: as wide as its place, a 1px line under every row and none between columns, headers at weight 500, text at the start, digits of one width. Cells wrap. A table wider than its place and the alignment of a column are the page's. | A wrapper that scrolls: it needs `tabindex`, a `role` and a name to be reached by keyboard, three things for the page to forget, and a second element for the class. An option for the alignment of a column: the cell's own style says it in fewer tokens. A fill on every other row: no fill at rest (U21). |
+| U54 | The card | A class on the element that fits what it frames, `<article>` in the examples: a frame of 1px, a padding and the radius up to 0.75rem. The margins of its first and last child do not add to the padding. | Parts for a header, a body and a footer: the page's own headings and paragraphs say it. A card that is one link: a frame around a link is a button (U21), and a link inside the card does it. A shadow: the look has no depth. |
+| U55 | The alert | A class on a `<div>` in the flow of the page: a frame and the accent strip of the selected tab (U22), one look. The page writes `role="status"` or `role="alert"` only on a message that a script adds; a message that leaves is a toast. | Kinds for information, success, warning and danger: they need colours the look does not have (U36), and the words of the message already say which it is. A close button: it needs a script, and what closes is a toast. A `role` on every alert: a message that is in the page when it loads is not announced, and the role would make it a live region for nothing. |
+| U56 | Prose | A class on the box around running text that people wrote: 70 characters wide at most, its direct children `spacing.4` apart, a heading `spacing.5` after what comes before, sizes of 2, 1.5, 1.25 and 1rem. A `<pre>` wraps its lines, a quote has a 1px line at its start, a rule is 1px of the ink, an image never exceeds the measure. | Styling bare elements in the base layer: a page's own markup would change look by loading the library. A `<pre>` that scrolls: no keyboard reaches it in every browser without a `tabindex` the writer forgets. A table inside prose styled by it: it takes `m-table`. |
 
 ## Kinds of component
 
 | Kind | Root | Ships | Built |
 |---|---|---|---|
-| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button, field, select, checkbox, radio, switch, breadcrumb, pagination, navbar |
+| Styled native element | A class on the element: `<button class="m-button">` | A block in the stylesheet | button, field, select, checkbox, radio, switch, breadcrumb, pagination, navbar, table, card, alert, prose |
 | Behaviour over markup | A custom element around the markup: `<m-tabs>` | A block and a module | tabs, dialog |
 | Rendered from data | A custom element that clones a `<template>` from the page with `bindList` | A block and a module | toasts |
 
@@ -120,12 +127,12 @@ stops catching its fault fails the check.
 | Budget, enforced by `check` | Limit | Measured |
 |---|---|---|
 | Component module as written, gzip -9 | 1500 bytes each | `tabs.js`: 1480 |
-| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 3792: the base layer and twelve blocks |
+| The stylesheet as written, gzip -9 | 14 000 bytes, about what one round trip carries | 4403: the base layer and sixteen blocks |
 | A component's block in the stylesheet | 60 lines | `m-tabs`, `m-checkbox` and `m-switch`: 60, with no blank line (`m-tabs` has 72 with one between rules) |
 | Reference page | 60 lines each | `tabs.md`: 59 |
-| `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 83 of 83 with twelve components |
+| `docs/components.md` | 71 lines and one for each component, 120 columns (U45). It was 60, then 80 from 2026-12-16 | 87 of 87 with sixteen components |
 | `AGENTS.md` | 60 lines, 120 columns | 60 |
-| The whole `check` | 10 seconds | 6.9 to 8.2 s (Known limits) |
+| The whole `check` | 10 seconds | 5.6 to 6.6 s (Known limits) |
 
 Sizes count the file as written because that is what a page with no build downloads. An agent never reads the
 stylesheet whole: it reads the block of the component it works on.
@@ -152,7 +159,7 @@ gets a row below. No test can take the other path, so the row is the review.
 
 | Feature | Status on 2026-12-12 | Use |
 |---|---|---|
-| Nesting, `:has()`, `light-dark()`, `color-mix()`, `oklch()`, system colours, cascade layers, container size queries, logical properties, `:focus-visible`, `:user-invalid`, `:dir()`, `:where()`, `appearance`, `forced-colors`, `conic-gradient()`, `text-decoration-thickness`, `text-underline-offset`, subgrid, `<dialog>`, `inert`, import maps, `modulepreload` | Widely available; `light-dark()` since 2026-11-13 is the newest | Free to use. |
+| Nesting, `:has()`, `light-dark()`, `color-mix()`, `oklch()`, system colours, cascade layers, container size queries, logical properties, `:focus-visible`, `:user-invalid`, `:dir()`, `:where()`, `appearance`, `forced-colors`, `conic-gradient()`, `text-decoration-thickness`, `text-underline-offset`, `font-variant-numeric`, `overflow-wrap: anywhere`, subgrid, `<dialog>`, `inert`, import maps, `modulepreload` | Widely available; `light-dark()` since 2026-11-13 is the newest | Free to use. |
 | `@starting-style`, `transition-behavior` | Newly; widely in 2027-02 | `transition-behavior`: the exit of a dialog, with `overlay` below. `@starting-style` is not used: a state arrives at once (U26). |
 | `overlay` | Limited: Chromium only | The exit of a dialog, inside `@supports (overlay: auto)` and with a test for each path: elsewhere the dialog leaves at once. |
 | `<details name>` | Newly; widely in 2027-03 | Not used. |
@@ -214,13 +221,16 @@ Each phase ends with a stop, the measured numbers and the open questions.
   `<nav>` with no script, and the page marks the page that is open with `aria-current` (U47 to U50). The page
   check reports a class that lacks what it holds (U46), and the list of `docs/components.md` has a budget that
   grows with it (U45). The core's tests run Firefox one file at a time as well (D21).
-- Later waves, each approved on its own: content (table, card, alert, prose). Overlays after popover is Widely
-  available.
+- Done on 2026-12-18: the content wave. `m-table`, `m-card`, `m-alert` and `m-prose` are classes on a native
+  element with no script and no option, around content the page writes freely (U52 to U56). The tests park the
+  pointer only after a test that moved it (U51).
+- Later, approved on its own: overlays (menu, tooltip), after popover is Widely available in 2027-07.
 
 ## Measurements
 
 On 2026-12-12, on 2026-12-13 where a row gives more than one number (before and after Phases 3 and 4), and on
-2026-12-17 for the page check, the forms wave and the navigation wave. Chromium 158, Firefox 155, WebKit 26.6; 4
+2026-12-17 for the page check, the forms wave and the navigation wave, and on 2026-12-18 for the content wave.
+Chromium 158, Firefox 155, WebKit 26.6; 4
 vCPUs, wall-clock. Round trips and the first paint times of U8 were measured in scratch projects, in Chromium, with
 every request delayed 100 ms; the page itself is the first round trip. U8 compares a library of 30 components on a
 page that uses 5.
@@ -238,8 +248,10 @@ page that uses 5.
 | Tokens an agent reads to write a form | `docs/components.md` is now 1214; then the pages it needs: `field.md` 609, `select.md` 375, `checkbox.md` 419, `radio.md` 532, `switch.md` 395. |
 | The three navigation components | No module. Their blocks are 46, 49 and 58 lines and add 644 bytes to the stylesheet; their pages are 25, 40 and 40 lines. |
 | Tokens an agent reads to write navigation | `docs/components.md` is now 1287; then the pages it needs: `breadcrumb.md` 272, `navbar.md` 431, `pagination.md` 456. The three first examples are 265 tokens as written. |
-| `check`, warm, 42 tests, then 63, then 101, then 112, then 180, then 220 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s, then 6.9 to 8.2 s: the same commit took 6.9 s and, an hour later, 7.7 to 8.0 s |
-| `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336, then 540, then 660 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s, then 24.7 to 25.6 s with the files of Firefox one at a time (15.3 to 15.9 s with them in parallel, U44), then 32.7 to 34.6 s |
+| The four content components | No module. Their blocks are 21 (table), 12 (card), 22 (alert) and 59 (prose) lines and add 611 bytes to the stylesheet; their pages are 54, 30, 26 and 35 lines. |
+| Tokens an agent reads to write content | `docs/components.md` is now 1372; then the pages it needs: `alert.md` 309, `card.md` 243, `prose.md` 374, `table.md` 486. The four first examples are 333 tokens as written. |
+| `check`, warm, 42 tests, then 63, then 101, then 112, then 180, then 220 | 2.8 to 2.9 s, then 3.1 to 3.4 s, then 4.3 to 4.6 s, then 3.8 to 4.2 s, then 5.4 to 5.5 s, then 6.9 to 8.2 s: the same commit took 6.9 s and, an hour later, 7.7 to 8.0 s On 2026-12-18 the same 220 tests took 6.4 to 6.5 s, and 5.0 to 5.3 s with the pointer parked only after a test that moved it (U51); with the 265 tests of sixteen components, 5.6 to 6.6 s. |
+| `check:full`, warm, 126 tests on three engines, then 189, then 303, then 336, then 540, then 660 | 6.7 to 7.4 s, then 9.0 s, then 12.8 to 13.0 s, then 11.4 to 12.2 s, then 24.7 to 25.6 s with the files of Firefox one at a time (15.3 to 15.9 s with them in parallel, U44), then 32.7 to 34.6 s On 2026-12-18, 24.9 s with the same 660 tests and U51, and 25.0 s with 795. |
 | CI on a GitHub runner, from nothing: the image, `npm ci` and `check:full` | 106 s, of which 90 s build the image and 10.2 s are the check. With the forms wave, 90 s: 51 s build the image and 24.7 s are the check. With the navigation wave, 91 s: 54 s and 30.5 s. |
 | Faults seeded by hand in the real files, beyond the ones the tests seed themselves | All caught: 14 in the component, its page and its block; 8 against the rules of `check`; 4 in the page setup. |
 | axe-core and the dark scheme | With no background on the root, axe-core assumes a white page: a fault that only fails in the dark scheme passed. With the base layer painting the page, it is caught on the three engines. |
@@ -248,7 +260,8 @@ page that uses 5.
 | What the tests of the forms wave found in the platform | Radios with one `name` and no form are one group across the document: a test mounts each group in a form. WebKit does not wrap the arrow keys from the last radio to the first. In `<form method="dialog">` Enter in a field presses the first submit button, and a submit button with no `value` checks the fields before it closes (U42). A disabled checkbox with `appearance: none` keeps a white veil at 50% in one engine until its background is set. |
 | Firefox and the focus of the window (U44) | With its files in parallel, 38 of 180 tests lost the focus of their window in one run, some with no input of their own; on Chromium and WebKit, one: the test that left its document with Shift+Tab. With one file at a time and a stop for that Tab, none on any engine. Under load (four busy loops on the 4 vCPUs) three full runs of four failed before, each in another keyboard test of Firefox, and none of six after. Before, 19 idle runs in a row passed after 2 had failed. |
 | What the tests of the navigation wave found in the tools | Playwright's Firefox reports `scrollbar-width: none` on every element, so a test compares a thin scrollbar with what the browser reports for one. Firefox gives an edge a fraction of a pixel. Biome's `noDescendingSpecificity` compares the links of unrelated blocks, hence the `:where()` of U47. |
-| The page check | `check.js` is 2251 bytes with gzip -9 and `reference.js` 1089: a test downloads them, a page does not. A call makes 5 requests, the index and the four pages, and takes 4 to 6 ms on the gallery (65 elements, Chromium, a local server); the first one also imports the module, 12 ms. An agent reads 198 tokens to use it, the section of `docs/components.md`, which is 1104 whole. With nine components and U43, `check.js` is 2363 bytes and a call makes 10 requests and takes 9 to 16 ms on the gallery (140 elements); the first, 17 ms. With U46 and twelve pages it is 2741 bytes, a call makes 13 requests and takes 17 to 29 ms on the gallery of 199 elements. |
+| What the tests of the content wave found | A browser gives an `<hr>` a grey of its own, and a link in a line of text is a target under 24px: each failed a test before its declaration. The engines serialise a computed `background-size` differently, so a test compares the strip of an alert with what the browser reports for a probe. |
+| The page check | `check.js` is 2251 bytes with gzip -9 and `reference.js` 1089: a test downloads them, a page does not. A call makes 5 requests, the index and the four pages, and takes 4 to 6 ms on the gallery (65 elements, Chromium, a local server); the first one also imports the module, 12 ms. An agent reads 198 tokens to use it, the section of `docs/components.md`, which is 1104 whole. With nine components and U43, `check.js` is 2363 bytes and a call makes 10 requests and takes 9 to 16 ms on the gallery (140 elements); the first, 17 ms. With U46 and twelve pages it is 2741 bytes, a call makes 13 requests and takes 17 to 29 ms on the gallery of 199 elements. With sixteen pages a call makes 17 requests and takes 13 to 32 ms on the gallery of 276 elements. |
 | The check run from outside the page | An `import()` of `mantis-ui/check.js` inside Playwright's `page.evaluate` resolves through the import map of the page on the three engines. |
 | A native `<button>` with the browser's own style | 21 to 23 CSS pixels tall on the three engines, under the 24 that the tests require: a button needs its block. |
 
@@ -301,8 +314,18 @@ Token counts use a local tokenizer as a proxy, so only the ratios matter.
 - `m-select` is for one choice, and its open list is the platform's. A browser's autofill paints a field as it
   likes. A choice that is made has no hover tint (U39).
 - Firefox runs its test files one at a time (U44): 9 s of `check:full` with the forms wave. It has no budget.
-- `check` takes 6.9 to 8.2 s of its 10 with twelve components, against 5.4 to 5.5 s with nine, on a machine
-  whose speed changed by a second within an hour. The content wave has four components: it may not fit.
+- `check` takes 5.6 to 6.6 s of its 10 with sixteen components, on a machine whose speed changes by a second
+  within an hour: with twelve it took 6.9 to 8.2 s one day and 6.4 to 6.5 s the next. A component adds 0.3 to
+  0.5 s, most of it the start of its test file, so about seven more fit.
+- A table with more columns than fit is wider than its place: the page writes the box that scrolls around it,
+  and aligns a column of numbers with its own style. `m-table` has no option (U53).
+- `m-alert` has one look: what a message is must be in its words. A page that adds one by script writes its
+  `role`, and nothing closes an alert (U55).
+- `m-prose` spaces its direct children only and styles no table: text that a tool nests in wrappers keeps the
+  browser's margins. Its 70 characters are 70 times the width of the font's `0` (U56).
+- The page check asks nothing of what a table, a card, an alert or prose holds, because their examples have
+  no tag in common (U52): a test of each holds that, and a new example can break it.
+- Nobody has used the four with a screen reader or on a phone.
 - A navigation with no `aria-label` or with no page marked as open is still a valid one: no test and no check
   reports it. With no script the library cannot write either.
 - `m-navbar` folds nothing into a menu. On a narrow screen its list scrolls, and where scrollbars lie over the
