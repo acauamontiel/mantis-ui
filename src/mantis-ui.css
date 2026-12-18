@@ -689,4 +689,24 @@
 			margin-block-end: 0;
 		}
 	}
+	.m-alert {
+		padding: calc(var(--m-space-3) + var(--m-space-1)) var(--m-space-4) var(--m-space-3);
+		border: 1px solid;
+		border-radius: min(var(--m-alert-radius, var(--m-radius)), 0.75rem);
+		/* The strip of the selected tab: under the top line, between the two corners. */
+		background:
+			linear-gradient(var(--m-alert-accent, var(--m-accent)) var(--m-space-1), transparent 0) top /
+			calc(100% - 2 * min(var(--m-alert-radius, var(--m-radius)), 0.75rem)) no-repeat;
+		> :first-child {
+			margin-block-start: 0;
+		}
+		> :last-child {
+			margin-block-end: 0;
+		}
+		/* The padding makes a link in a line of text a target of 24px. */
+		:where(a) {
+			padding-block: var(--m-space-1);
+			color: inherit;
+		}
+	}
 }

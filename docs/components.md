@@ -54,6 +54,7 @@ names the ones it reads. Spaces are a scale and have no such name.
 
 ## List
 
+- [`m-alert`](../src/alert/alert.md): a message in the page that the reader should not miss.
 - [`m-breadcrumb`](../src/breadcrumb/breadcrumb.md): the way from the home page to the page that is open.
 - [`m-button`](../src/button/button.md): a button, framed or filled with the accent.
 - [`m-card`](../src/card/card.md): a frame around one thing among others.
